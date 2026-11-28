@@ -159,6 +159,14 @@
             <option value="dreamy_ethereal">Dreamy &amp; Ethereal</option>
             <option value="tense_dramatic">Tense &amp; Dramatic</option>
             <option value="soulful_groovy">Soulful &amp; Groovy</option>
+            <option value="motown_funk">Motown &amp; R&amp;B Bounce</option>
+            <option value="lavender_twilight">Lavender Twilight</option>
+            <option value="sage_botanical">Sage &amp; Botanical</option>
+            <option value="rose_quartz_dusk">Rose Quartz Dusk</option>
+            <option value="amber_vinyl">Amber Vinyl Lounge</option>
+            <option value="nordic_glacier">Nordic Glacier Mist</option>
+            <option value="solar_terracotta">Solar Terracotta</option>
+            <option value="midnight_velvet">Midnight Velvet (Dark)</option>
           </select>
         </div>
       </div>
@@ -212,10 +220,10 @@
 
       <!-- Subtle Voice Legend (Bottom-Left inside canvas frame on desktop) -->
       <div class="pointer-events-none hidden md:flex items-center gap-3 absolute bottom-3 left-4 px-3 py-1 rounded-full soft-pill text-[10px] font-mono text-[var(--muted)]">
-        <span class="flex items-center gap-1"><i id="legend-dot-0" class="w-2 h-2 rounded-full bg-[#18868A] inline-block transition-colors duration-500"></i>V1</span>
-        <span class="flex items-center gap-1"><i id="legend-dot-1" class="w-2 h-2 rounded-full bg-[#D98819] inline-block transition-colors duration-500"></i>V2</span>
+        <span class="flex items-center gap-1"><i id="legend-dot-0" class="w-2 h-2 rounded-full bg-[#1C7E82] inline-block transition-colors duration-500"></i>V1</span>
+        <span class="flex items-center gap-1"><i id="legend-dot-1" class="w-2 h-2 rounded-full bg-[#C87D18] inline-block transition-colors duration-500"></i>V2</span>
         <span class="flex items-center gap-1"><i id="legend-dot-2" class="w-2 h-2 rounded-full bg-[#527A2A] inline-block transition-colors duration-500"></i>V3</span>
-        <span class="flex items-center gap-1"><i id="legend-dot-3" class="w-2 h-2 rounded-full bg-[#1D5EC2] inline-block transition-colors duration-500"></i>V4</span>
+        <span class="flex items-center gap-1"><i id="legend-dot-3" class="w-2 h-2 rounded-full bg-[#245EB8] inline-block transition-colors duration-500"></i>V4</span>
         <span class="flex items-center gap-1"><i id="legend-dot-4" class="w-2 h-2 rounded-full bg-[#212733] inline-block transition-colors duration-500"></i>Bass</span>
       </div>
 
@@ -383,6 +391,7 @@
           <select id="gen-style" aria-label="Progression Style" title="Choose a Style or leave on Random Vibe" class="col-span-4 soft-pill text-[var(--ink)] text-xs font-semibold rounded-xl px-1.5 py-2 focus:outline-none">
             <option value="random" selected>Rnd Vibe</option>
             <option value="neosoul_jazz">Neo-Soul / Jazz</option>
+            <option value="motown_rnb">Motown / R&amp;B</option>
             <option value="synthwave">Synthwave</option>
             <option value="cinematic">Cinematic / Sad</option>
             <option value="indie_lofi">Indie / Lo-Fi</option>
@@ -445,6 +454,7 @@
                 <option value="aug7">aug7</option>
                 <option value="maj">maj (triad)</option>
                 <option value="min">min (triad)</option>
+                <option value="root">root (2-oct unison)</option>
               </optgroup>
               <optgroup label="9ths, 11ths &amp; 13ths">
                 <option value="maj9">maj9</option>
@@ -566,7 +576,7 @@
   <script>
     /**
      * ============================================================================
-     * 1. MOOD & FEELING PALETTE ENGINE (7 CURATED GALLERY PALETTES)
+     * 1. MOOD & FEELING PALETTE ENGINE (13 CURATED GALLERY PALETTES)
      * ============================================================================
      */
     const MOOD_THEMES = {
@@ -582,7 +592,8 @@
         border: 'rgba(31, 36, 43, 0.14)',
         accent: '#18868A',
         accentSoft: 'rgba(24, 134, 138, 0.14)',
-        glow: 'rgba(217, 136, 25, 0.09)'
+        glow: 'rgba(217, 136, 25, 0.09)',
+        voiceHue: 184
       },
       bright_uplifting: {
         label: 'Bright & Uplifting',
@@ -596,7 +607,8 @@
         border: 'rgba(30, 37, 46, 0.14)',
         accent: '#0E8A7D',
         accentSoft: 'rgba(14, 138, 125, 0.14)',
-        glow: 'rgba(236, 179, 36, 0.14)'
+        glow: 'rgba(236, 179, 36, 0.14)',
+        voiceHue: 168
       },
       melancholic_wistful: {
         label: 'Melancholic & Wistful',
@@ -610,7 +622,8 @@
         border: 'rgba(27, 37, 50, 0.15)',
         accent: '#2D6599',
         accentSoft: 'rgba(45, 101, 153, 0.14)',
-        glow: 'rgba(45, 101, 153, 0.11)'
+        glow: 'rgba(45, 101, 153, 0.11)',
+        voiceHue: 208
       },
       dark_cinematic: {
         label: 'Dark & Cinematic',
@@ -624,7 +637,8 @@
         border: 'rgba(25, 27, 32, 0.17)',
         accent: '#7B3B56',
         accentSoft: 'rgba(123, 59, 86, 0.14)',
-        glow: 'rgba(123, 59, 86, 0.12)'
+        glow: 'rgba(123, 59, 86, 0.12)',
+        voiceHue: 334
       },
       dreamy_ethereal: {
         label: 'Dreamy & Ethereal',
@@ -638,7 +652,8 @@
         border: 'rgba(36, 31, 51, 0.14)',
         accent: '#6848A3',
         accentSoft: 'rgba(104, 72, 163, 0.14)',
-        glow: 'rgba(104, 72, 163, 0.12)'
+        glow: 'rgba(104, 72, 163, 0.12)',
+        voiceHue: 266
       },
       tense_dramatic: {
         label: 'Tense & Dramatic',
@@ -652,7 +667,8 @@
         border: 'rgba(40, 28, 25, 0.16)',
         accent: '#B54228',
         accentSoft: 'rgba(181, 66, 40, 0.14)',
-        glow: 'rgba(181, 66, 40, 0.12)'
+        glow: 'rgba(181, 66, 40, 0.12)',
+        voiceHue: 14
       },
       soulful_groovy: {
         label: 'Soulful & Groovy',
@@ -666,7 +682,129 @@
         border: 'rgba(38, 33, 27, 0.15)',
         accent: '#C26919',
         accentSoft: 'rgba(194, 105, 25, 0.15)',
-        glow: 'rgba(194, 105, 25, 0.12)'
+        glow: 'rgba(194, 105, 25, 0.12)',
+        voiceHue: 30
+      },
+      motown_funk: {
+        label: 'Motown & R&B Bounce',
+        bgTop: '#FBF0D9',
+        bgBottom: '#F1D4A7',
+        surface: 'rgba(254, 249, 238, 0.88)',
+        surfaceStrong: 'rgba(255, 253, 247, 0.97)',
+        pill: 'rgba(241, 214, 167, 0.76)',
+        ink: '#251D16',
+        muted: '#6D553E',
+        border: 'rgba(37, 29, 22, 0.15)',
+        accent: '#C94A22',
+        accentSoft: 'rgba(201, 74, 34, 0.15)',
+        glow: 'rgba(201, 74, 34, 0.12)',
+        voiceHue: 22
+      },
+      lavender_twilight: {
+        label: 'Lavender Twilight',
+        bgTop: '#ECEAF9',
+        bgBottom: '#D6D1EE',
+        surface: 'rgba(248, 247, 253, 0.87)',
+        surfaceStrong: 'rgba(252, 251, 255, 0.96)',
+        pill: 'rgba(221, 216, 242, 0.75)',
+        ink: '#201D34',
+        muted: '#5D567A',
+        border: 'rgba(32, 29, 52, 0.15)',
+        accent: '#59469E',
+        accentSoft: 'rgba(89, 70, 158, 0.14)',
+        glow: 'rgba(89, 70, 158, 0.12)',
+        voiceHue: 254
+      },
+      sage_botanical: {
+        label: 'Sage & Botanical',
+        bgTop: '#E9F2E8',
+        bgBottom: '#D3E3D1',
+        surface: 'rgba(247, 252, 246, 0.87)',
+        surfaceStrong: 'rgba(251, 254, 250, 0.96)',
+        pill: 'rgba(213, 230, 211, 0.75)',
+        ink: '#1B281E',
+        muted: '#526656',
+        border: 'rgba(27, 40, 30, 0.15)',
+        accent: '#2D7A4E',
+        accentSoft: 'rgba(45, 122, 78, 0.14)',
+        glow: 'rgba(45, 122, 78, 0.12)',
+        voiceHue: 144
+      },
+      rose_quartz_dusk: {
+        label: 'Rose Quartz Dusk',
+        bgTop: '#F9EAEF',
+        bgBottom: '#EDD2DC',
+        surface: 'rgba(253, 247, 249, 0.87)',
+        surfaceStrong: 'rgba(255, 251, 252, 0.96)',
+        pill: 'rgba(238, 211, 221, 0.75)',
+        ink: '#2B1D23',
+        muted: '#705561',
+        border: 'rgba(43, 29, 35, 0.15)',
+        accent: '#B33B6B',
+        accentSoft: 'rgba(179, 59, 107, 0.14)',
+        glow: 'rgba(179, 59, 107, 0.12)',
+        voiceHue: 340
+      },
+      amber_vinyl: {
+        label: 'Amber Vinyl Lounge',
+        bgTop: '#F5E7CE',
+        bgBottom: '#E6CE9F',
+        surface: 'rgba(251, 244, 230, 0.88)',
+        surfaceStrong: 'rgba(254, 250, 241, 0.96)',
+        pill: 'rgba(232, 208, 165, 0.76)',
+        ink: '#261E14',
+        muted: '#6B5840',
+        border: 'rgba(38, 30, 20, 0.16)',
+        accent: '#B55B14',
+        accentSoft: 'rgba(181, 91, 20, 0.15)',
+        glow: 'rgba(181, 91, 20, 0.13)',
+        voiceHue: 26
+      },
+      nordic_glacier: {
+        label: 'Nordic Glacier Mist',
+        bgTop: '#E4F1F3',
+        bgBottom: '#CBE1E6',
+        surface: 'rgba(245, 251, 252, 0.88)',
+        surfaceStrong: 'rgba(250, 254, 255, 0.97)',
+        pill: 'rgba(206, 228, 233, 0.75)',
+        ink: '#17272C',
+        muted: '#4D6770',
+        border: 'rgba(23, 39, 44, 0.15)',
+        accent: '#157A8C',
+        accentSoft: 'rgba(21, 122, 140, 0.14)',
+        glow: 'rgba(21, 122, 140, 0.12)',
+        voiceHue: 192
+      },
+      solar_terracotta: {
+        label: 'Solar Terracotta',
+        bgTop: '#F7E5D7',
+        bgBottom: '#E9C9B2',
+        surface: 'rgba(253, 246, 240, 0.87)',
+        surfaceStrong: 'rgba(255, 250, 246, 0.96)',
+        pill: 'rgba(236, 206, 185, 0.75)',
+        ink: '#291D16',
+        muted: '#705647',
+        border: 'rgba(41, 29, 22, 0.16)',
+        accent: '#C25127',
+        accentSoft: 'rgba(194, 81, 39, 0.15)',
+        glow: 'rgba(194, 81, 39, 0.12)',
+        voiceHue: 18
+      },
+      midnight_velvet: {
+        label: 'Midnight Velvet (Dark)',
+        bgTop: '#161A24',
+        bgBottom: '#0E1118',
+        surface: 'rgba(27, 32, 44, 0.88)',
+        surfaceStrong: 'rgba(34, 40, 56, 0.96)',
+        pill: 'rgba(42, 50, 68, 0.78)',
+        ink: '#EEF2FA',
+        muted: '#94A0B8',
+        border: 'rgba(238, 242, 250, 0.14)',
+        accent: '#56B4D3',
+        accentSoft: 'rgba(86, 180, 211, 0.16)',
+        glow: 'rgba(86, 180, 211, 0.14)',
+        isDark: true,
+        voiceHue: 200
       }
     };
 
@@ -674,16 +812,20 @@
       const hasDiminished = state.chords.some(c => c.quality === 'dim7' || c.quality === 'm7b5');
       const hasExtended9or13 = state.chords.some(c => c.quality === 'maj9' || c.quality === 'm9' || c.quality === '13' || c.quality === 'add9');
       const hasDom7 = state.chords.some(c => c.quality === '7' || c.quality === '13');
+      const hasFastRhythms = state.chords.some(c => Number(c.beats || 4) <= 1.5);
       const minorCount = state.chords.filter(c => c.quality === 'min' || c.quality === 'm7' || c.quality === 'm9').length;
 
       if (hasDiminished || state.scale === 'harmonic_minor') {
         return 'tense_dramatic';
       }
+      if (hasFastRhythms && hasDom7) {
+        return 'motown_funk';
+      }
       if (state.scale === 'minor' && minorCount >= 2) {
         return hasExtended9or13 ? 'dark_cinematic' : 'melancholic_wistful';
       }
       if (state.scale === 'lydian' || (hasExtended9or13 && !hasDom7)) {
-        return 'dreamy_ethereal';
+        return Math.random() < 0.45 ? 'lavender_twilight' : 'dreamy_ethereal';
       }
       if (state.scale === 'dorian' || state.scale === 'mixolydian' || (hasDom7 && hasExtended9or13)) {
         return 'soulful_groovy';
@@ -792,7 +934,8 @@
       '7b9':     { suffix: '7b9',     intervals: [0, 4, 10, 13] },
       '7alt':    { suffix: '7alt',    intervals: [0, 4, 15, 20] },
       maj:       { suffix: '',        intervals: [0, 4, 7, 12] },
-      min:       { suffix: 'm',       intervals: [0, 3, 7, 12] }
+      min:       { suffix: 'm',       intervals: [0, 3, 7, 12] },
+      root:      { suffix: ' (8vb)',  intervals: [0, 0, 12, 12] }
     };
 
     const PRESETS = {
@@ -989,7 +1132,7 @@
     }
 
     /**
-     * Determines inversion index ('root', '1st', '2nd', '3rd', or 'custom') of a chord.
+     * Identifies whether the chord is in Root, 1st, 2nd, 3rd inversion, or a custom slash bass.
      */
     function getChordInversionType(chord) {
       const slashBass = getEffectiveBassNote(chord);
@@ -997,48 +1140,63 @@
       const rootPc = NOTES.indexOf(chord.root);
       const bassPc = NOTES.indexOf(slashBass);
       const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
-      const chordPcs = def.intervals.map(iv => (rootPc + iv) % 12);
+      const semitoneDiff = ((bassPc - rootPc) + 12) % 12;
 
-      if (bassPc === chordPcs[1]) return '1st';
-      if (bassPc === chordPcs[2]) return '2nd';
-      if (chordPcs[3] !== undefined && chordPcs[3] !== chordPcs[0] && bassPc === chordPcs[3]) return '3rd';
-      return 'custom';
-    }
-
-    function getRomanNumeral(chord) {
-      const keyIdx = NOTES.indexOf(state.key);
-      const chordIdx = NOTES.indexOf(chord.root);
-      if (keyIdx === -1 || chordIdx === -1) return '';
-
-      const semitoneDiff = ((chordIdx - keyIdx) % 12 + 12) % 12;
-      const scale = SCALES[state.scale] || SCALES.major;
-      const suffix = CHORD_DEFS[chord.quality]?.suffix || '';
-      const invType = getChordInversionType(chord);
-      const slashBass = getEffectiveBassNote(chord);
-      const invTag = invType === '1st' ? '⁶' : invType === '2nd' ? '⁶₄' : invType === '3rd' ? '⁴₂' : (slashBass ? `/${slashBass}` : '');
-
-      const degreeIdx = scale.intervals.indexOf(semitoneDiff);
-      if (degreeIdx !== -1) {
-        let baseRoman = scale.romans[degreeIdx];
-        const isMinorQuality = chord.quality.startsWith('m') && !chord.quality.startsWith('maj');
-        if (isMinorQuality) {
-          baseRoman = baseRoman.toLowerCase();
-        }
-        const cleanSuffix = suffix.replace(/^m(?!aj)/, '');
-        return `${baseRoman}${cleanSuffix}${invTag}`;
-      }
-
-      const chromaticLabels = ['I', 'bII', 'II', 'bIII', 'III', 'IV', '#IV', 'V', 'bVI', 'VI', 'bVII', 'VII'];
-      let chrom = chromaticLabels[semitoneDiff];
-      const isMinorQuality = chord.quality.startsWith('m') && !chord.quality.startsWith('maj');
-      if (isMinorQuality) chrom = chrom.toLowerCase();
-      return `${chrom}${suffix.replace(/^m(?!aj)/, '')}${invTag}`;
+      if (def.intervals[1] !== undefined && (def.intervals[1] % 12) === semitoneDiff) return '1st';
+      if (def.intervals[2] !== undefined && (def.intervals[2] % 12) === semitoneDiff) return '2nd';
+      if (def.intervals[3] !== undefined && (def.intervals[3] % 12) === semitoneDiff) return '3rd';
+      return 'slash';
     }
 
     /**
-     * Computes 5 smooth voices:
+     * Computes contextual Roman numeral + figured-bass inversion tag (e.g., "Imaj7", "V⁶", "IV⁴₂").
+     */
+    function getRomanNumeral(chord) {
+      const keyIdx = NOTES.indexOf(state.key);
+      const rootIdx = NOTES.indexOf(chord.root);
+      const scale = SCALES[state.scale] || SCALES.major;
+      const semitones = ((rootIdx - keyIdx) + 12) % 12;
+      const degreeIdx = scale.intervals.indexOf(semitones);
+      const suffix = CHORD_DEFS[chord.quality]?.suffix || '';
+
+      const invType = getChordInversionType(chord);
+      const isSeventhOrExt = chord.quality !== 'maj' && chord.quality !== 'min' && chord.quality !== 'root';
+      const invFiguredMap = {
+        root: '',
+        '1st': isSeventhOrExt ? '⁶₅' : '⁶',
+        '2nd': isSeventhOrExt ? '⁴₃' : '⁶₄',
+        '3rd': '⁴₂',
+        slash: `/${getEffectiveBassNote(chord)}`
+      };
+      const invTag = invFiguredMap[invType] || '';
+
+      if (degreeIdx === -1) {
+        const chromaticMap = {
+          1: 'bII', 3: 'bIII', 6: '#iv°', 8: 'bVI', 10: 'bVII'
+        };
+        const base = chromaticMap[semitones] || '?';
+        return `${base}${suffix}${invTag}`;
+      }
+
+      const baseRoman = scale.romans[degreeIdx];
+      let romanCore = baseRoman;
+      if (chord.quality === 'root') {
+        romanCore = baseRoman.replace(/[°+]/g, '');
+      } else {
+        const isMinorQuality = chord.quality.startsWith('m') && !chord.quality.startsWith('maj');
+        if (isMinorQuality) {
+          romanCore = baseRoman.toLowerCase();
+        }
+      }
+      const cleanSuffix = chord.quality === 'root' ? ' (unison)' : suffix.replace(/^m(?!aj)/, '');
+      return `${romanCore}${cleanSuffix}${invTag}`;
+    }
+
+    /**
+     * Computes 5 ultra-smooth voices:
      * [v0 (top), v1, v2, v3, v4 (bass)]
-     * Supports slash bass & chord inversions while preserving smooth upper voice-leading.
+     * Rewards common-tone retention, step-wise motion, and contrary motion against bass,
+     * and resolves 'root' quality to a pure 2-octave root unison!
      */
     function computeFiveVoiceProgression(chords) {
       if (!chords || chords.length === 0) return [];
@@ -1061,7 +1219,23 @@
           candidates.sort((a, b) => Math.abs(a - prevBass) - Math.abs(b - prevBass));
           bassMidi = candidates[0];
         }
+        const bassDelta = prevBass !== null ? bassMidi - prevBass : 0;
         prevBass = bassMidi;
+
+        // Special handling: pure 2-octave root unison resolution
+        if (chord.quality === 'root') {
+          let lowOct = bassMidi + 12; // 1 octave above bass
+          while (lowOct < 52) lowOct += 12;
+          let highOct = lowOct + 12;  // 2 octaves above bass
+          if (highOct > 76) {
+            highOct -= 12;
+            lowOct -= 12;
+          }
+          const unisonVoicing = [highOct, highOct, lowOct, lowOct];
+          prevUpper = unisonVoicing;
+          result.push([...unisonVoicing, bassMidi]);
+          return;
+        }
 
         // 2. Four upper voices (Range G3=55 to E5=76)
         const pitchClasses = def.intervals.map(iv => (rootPc + iv) % 12);
@@ -1101,29 +1275,46 @@
               const targetPc = pitchClasses[perm[v]];
               const prevNote = prevUpper[v];
               let bestNote = prevNote;
-              let minDiff = Infinity;
+              let minVoiceCost = Infinity;
 
               for (let m = 55; m <= 76; m++) {
                 if (((m % 12) + 12) % 12 === targetPc) {
                   const diff = Math.abs(m - prevNote);
-                  if (diff < minDiff) {
-                    minDiff = diff;
+                  // Strongly reward common-tone retention (0) and step-wise motion (1-2 semitones);
+                  // quadratically penalize large leaps (> 4 semitones)
+                  let voiceCost = diff === 0
+                    ? -0.85
+                    : diff <= 2
+                      ? diff * 0.85
+                      : diff <= 4
+                        ? diff * 1.25
+                        : diff * diff * 0.45;
+
+                  // Bonus for contrary motion against bass line
+                  if (bassDelta !== 0 && diff > 0 && Math.sign(m - prevNote) !== Math.sign(bassDelta)) {
+                    voiceCost -= 0.45;
+                  }
+
+                  if (voiceCost < minVoiceCost) {
+                    minVoiceCost = voiceCost;
                     bestNote = m;
                   }
                 }
               }
               candidate.push(bestNote);
-              cost += minDiff;
+              cost += minVoiceCost;
             }
 
             // Reward maintaining top-to-bottom voice ordering without crossing
             const sortedDesc = [...candidate].sort((a, b) => b - a);
             for (let i = 0; i < 4; i++) {
-              if (candidate[i] !== sortedDesc[i]) cost += 6;
+              if (candidate[i] !== sortedDesc[i]) cost += 8;
             }
-            // Slight penalty for identical unison between adjacent voices
+            // Penalize identical unison between adjacent voices & reward balanced chord spacing
             for (let i = 0; i < 3; i++) {
-              if (sortedDesc[i] === sortedDesc[i + 1]) cost += 5;
+              const gap = sortedDesc[i] - sortedDesc[i + 1];
+              if (gap === 0) cost += 6;
+              else if (gap > 9) cost += (gap - 9) * 0.6;
             }
 
             if (cost < bestCost) {
@@ -1605,81 +1796,75 @@
     const canvas = document.getElementById('voice-canvas');
     const ctx = canvas.getContext('2d');
 
-    // Curated 5-voice chromatic ribbon palette (dynamically shifts & glows per chord!)
+    // Curated 5-voice chromatic ribbon palette (locked throughout playback & harmonized to background mood)
     let VOICE_PALETTE = [
-      { stroke: '#109A9E', glow: 'rgba(16, 154, 158, 0.72)', text: '#0B7073' }, // V1
-      { stroke: '#E59214', glow: 'rgba(229, 146, 20, 0.72)', text: '#B36B06' }, // V2
-      { stroke: '#5D8F28', glow: 'rgba(93, 143, 40, 0.72)',  text: '#42681A' }, // V3
-      { stroke: '#1E69DE', glow: 'rgba(30, 105, 222, 0.72)', text: '#144BA3' }, // V4
-      { stroke: '#1E2430', glow: 'rgba(30, 36, 48, 0.58)',   text: '#1E2430' }  // V5 Bass
+      { stroke: '#1C7E82', glow: 'rgba(28, 126, 130, 0.34)', text: '#145D60' }, // V1
+      { stroke: '#C87D18', glow: 'rgba(200, 125, 24, 0.34)',  text: '#985D0E' }, // V2
+      { stroke: '#527A2A', glow: 'rgba(82, 122, 42, 0.34)',   text: '#3B5A1D' }, // V3
+      { stroke: '#245EB8', glow: 'rgba(36, 94, 184, 0.34)',   text: '#19458A' }, // V4
+      { stroke: '#212733', glow: 'rgba(33, 39, 51, 0.28)',    text: '#212733' }  // V5 Bass
     ];
 
     /**
-     * Computes a luminous, high-contrast 5-voice color palette for a specific chord
-     * so the voice lines shift hue & glow dynamically from chord to chord!
+     * Derives a rich, non-neon 5-voice jewel & ochre palette directly from the active
+     * background mood theme & progression key so colors stay harmonious, vibrant, and
+     * consistent DURING playback without looking neon or washed out.
      */
-    function getPaletteForChord(chord, barIdx = 0) {
+    function getPaletteForProgression() {
+      const theme = MOOD_THEMES[state.activeMoodKey] || MOOD_THEMES.warm_nostalgic;
       const keyPc = Math.max(0, NOTES.indexOf(state.key));
-      const rootPc = Math.max(0, NOTES.indexOf(chord?.root || state.key));
-      const slashBass = getEffectiveBassNote(chord);
-      const bassPc = slashBass ? Math.max(0, NOTES.indexOf(slashBass)) : rootPc;
+      const moodBaseHue = theme.voiceHue !== undefined ? theme.voiceHue : 184;
+      const baseHue = (moodBaseHue + keyPc * 7 + 360) % 360;
 
-      const qualityHueShifts = {
-        maj: 0, add9: 14, '6/9': 22, maj7: 34, maj9: 46, 'maj7#11': 68,
-        sus2: 84, sus4: 96,
-        min: 196, m7: 210, m9: 224, m11: 238, 'm(maj7)': 256,
-        '7': 28, '13': 42, '7#11': 62, aug7: 312, '7#9': 328, '7b13': 342, '7b9': 352, '7alt': 336,
-        m7b5: 274, dim7: 292
-      };
+      const isDarkBg = Boolean(theme.isDark);
+      const isMutedMood = ['dark_cinematic', 'tense_dramatic', 'melancholic_wistful'].includes(state.activeMoodKey);
+      // Controlled jewel-tone saturation (54–66% on light paper, 60–68% on dark velvet) — rich, never neon
+      const sat = isDarkBg ? 64 : isMutedMood ? 56 : 62;
+      const light = isDarkBg ? 58 : isMutedMood ? 37 : 40;
 
-      const qShift = qualityHueShifts[chord?.quality] || 0;
-      const baseHue = (
-        keyPc * 23 +
-        rootPc * 37 +
-        bassPc * 19 +
-        qShift +
-        barIdx * 47 +
-        3600
-      ) % 360;
-
-      const isDarkOrTense = ['dark_cinematic', 'tense_dramatic', 'melancholic_wistful'].includes(state.activeMoodKey);
-      const sat = isDarkOrTense ? 78 : 86;
-      const light = isDarkOrTense ? 39 : 43;
-
-      // Vivid editorial quartet (Teal/Emerald, Amber/Coral, Lime/Chartreuse, Cobalt/Violet)
-      const hueOffsets = [0, 136, 212, 284];
+      // Balanced 4-voice hue spread anchored to the background mood's hue family
+      const hueOffsets = [0, 44, 148, 212];
       const palette = hueOffsets.map((offset, idx) => {
-        const h = (baseHue + offset + idx * 7) % 360;
-        const s = Math.min(92, sat + (idx % 2 === 0 ? 4 : 0));
-        const l = Math.max(33, Math.min(48, light + (idx === 1 ? 3 : 0)));
+        const h = (baseHue + offset) % 360;
+        const s = Math.min(68, sat + (idx % 2 === 0 ? 3 : -2));
+        const l = isDarkBg
+          ? Math.min(64, light + (idx === 1 ? 3 : 0))
+          : Math.max(33, Math.min(44, light + (idx === 1 ? 3 : 0)));
         return {
           stroke: `hsl(${h}, ${s}%, ${l}%)`,
-          glow: `hsla(${h}, ${Math.min(98, s + 8)}%, ${Math.min(58, l + 10)}%, 0.78)`,
-          text: `hsl(${h}, ${Math.min(92, s + 4)}%, ${Math.max(24, l - 12)}%)`
+          glow: `hsla(${h}, ${Math.min(72, s + 4)}%, ${Math.min(58, l + 8)}%, 0.36)`,
+          text: isDarkBg
+            ? `hsl(${h}, ${Math.min(70, s + 4)}%, 76%)`
+            : `hsl(${h}, ${Math.min(70, s + 6)}%, ${Math.max(24, l - 12)}%)`
         };
       });
 
       const bassHue = (baseHue + 180) % 360;
-      palette.push({
-        stroke: `hsl(${bassHue}, 28%, 17%)`,
-        glow: `hsla(${bassHue}, 45%, 28%, 0.62)`,
-        text: `hsl(${bassHue}, 28%, 17%)`
-      });
+      palette.push(
+        isDarkBg
+          ? {
+              stroke: `hsl(${bassHue}, 28%, 82%)`,
+              glow: `hsla(${bassHue}, 38%, 70%, 0.32)`,
+              text: `hsl(${bassHue}, 32%, 86%)`
+            }
+          : {
+              stroke: `hsl(${bassHue}, 22%, 19%)`,
+              glow: `hsla(${bassHue}, 28%, 28%, 0.28)`,
+              text: `hsl(${bassHue}, 22%, 19%)`
+            }
+      );
 
       return palette;
     }
 
     function updateVoicePaletteFromProgression() {
-      const activeSeg = getChordSegmentAtBeat(state.currentBeat);
-      const activeChord = activeSeg?.chord || state.chords[state.selectedBarIndex] || state.chords[0];
-      const activeIdx = activeSeg?.index ?? state.selectedBarIndex ?? 0;
-      VOICE_PALETTE = getPaletteForChord(activeChord, activeIdx);
+      VOICE_PALETTE = getPaletteForProgression();
 
       for (let i = 0; i < 5; i++) {
         const dot = document.getElementById(`legend-dot-${i}`);
         if (dot && VOICE_PALETTE[i]) {
           dot.style.backgroundColor = VOICE_PALETTE[i].stroke;
-          dot.style.boxShadow = `0 0 8px ${VOICE_PALETTE[i].glow}`;
+          dot.style.boxShadow = `0 0 5px ${VOICE_PALETTE[i].glow}`;
         }
       }
     }
@@ -1753,7 +1938,14 @@
       ctx.fillRect(0, 0, W, H);
 
       // 2. Subtle Horizontal Pitch Staff Grid
-      ctx.strokeStyle = 'rgba(31, 36, 43, 0.05)';
+      const gridInk = theme.isDark ? 'rgba(238, 242, 250, 0.06)' : 'rgba(31, 36, 43, 0.05)';
+      const tickInk = theme.isDark ? 'rgba(238, 242, 250, 0.11)' : 'rgba(31, 36, 43, 0.08)';
+      const barInkActive = theme.isDark ? 'rgba(238, 242, 250, 0.45)' : 'rgba(31, 36, 43, 0.42)';
+      const barInkIdle = theme.isDark ? 'rgba(238, 242, 250, 0.22)' : 'rgba(31, 36, 43, 0.22)';
+      const labelInkIdle = theme.isDark ? 'rgba(238, 242, 250, 0.72)' : 'rgba(31, 36, 43, 0.72)';
+      const subInkIdle = theme.isDark ? 'rgba(238, 242, 250, 0.48)' : 'rgba(31, 36, 43, 0.48)';
+
+      ctx.strokeStyle = gridInk;
       ctx.lineWidth = 1;
       for (let m = MIN_MIDI; m <= MAX_MIDI; m += 2) {
         const y = midiToY(m, H, topPad, bottomPad);
@@ -1789,7 +1981,7 @@
 
         // Subtle tint on selected bar
         if (isSelected) {
-          ctx.fillStyle = 'rgba(31, 36, 43, 0.025)';
+          ctx.fillStyle = theme.isDark ? 'rgba(238, 242, 250, 0.035)' : 'rgba(31, 36, 43, 0.025)';
           ctx.fillRect(startX, 10, segW, H - 24);
         }
 
@@ -1797,7 +1989,7 @@
         const wholeBeats = Math.floor(dur);
         for (let b = 1; b < wholeBeats; b++) {
           const tickX = startX + (b / dur) * segW;
-          ctx.strokeStyle = 'rgba(31, 36, 43, 0.08)';
+          ctx.strokeStyle = tickInk;
           ctx.lineWidth = 1;
           ctx.setLineDash([3, 4]);
           ctx.beginPath();
@@ -1808,26 +2000,25 @@
         }
 
         // Crisp Vertical Bar Divider Line
-        ctx.strokeStyle = isActive ? 'rgba(31, 36, 43, 0.42)' : 'rgba(31, 36, 43, 0.22)';
+        ctx.strokeStyle = isActive ? barInkActive : barInkIdle;
         ctx.lineWidth = isActive ? 1.5 : 1;
         ctx.beginPath();
         ctx.moveTo(startX, 12);
         ctx.lineTo(startX, H - 14);
         ctx.stroke();
 
-        // Top-Left Column Label: Chord Name + Beat Pill + Roman Numeral
         // Top-Left Column Label: Chord Name (with Slash Bass) + Beat Pill + Roman Numeral
         const chordName = formatChordSymbol(chord);
         const roman = getRomanNumeral(chord);
 
         ctx.font = isActive || isSelected ? '700 15px "Inter", sans-serif' : '500 15px "Inter", sans-serif';
-        ctx.fillStyle = isActive ? theme.ink : 'rgba(31, 36, 43, 0.72)';
+        ctx.fillStyle = isActive ? theme.ink : labelInkIdle;
         ctx.textBaseline = 'top';
         ctx.fillText(chordName, startX + 8, 12);
 
         // Bar index, beat count & Roman numeral sub-label
         ctx.font = '600 10px "JetBrains Mono", monospace';
-        ctx.fillStyle = isActive ? theme.accent : 'rgba(31, 36, 43, 0.48)';
+        ctx.fillStyle = isActive ? theme.accent : subInkIdle;
         const subMeta = segW > 95
           ? `#${idx + 1} • ${formatBeats(dur)}b • ${roman}`
           : segW > 65
@@ -1840,7 +2031,7 @@
 
       // Right-hand closing timeline bar line
       const finalX = padX + trackW;
-      ctx.strokeStyle = 'rgba(31, 36, 43, 0.22)';
+      ctx.strokeStyle = barInkIdle;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(finalX, 12);
@@ -1967,7 +2158,7 @@
       for (let v = 0; v < 5; v++) {
         traceVoicePath(v);
         ctx.strokeStyle = VOICE_PALETTE[v].stroke;
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = 0.30;
         ctx.lineWidth = v === 4 ? 2.7 : 2.4;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1975,7 +2166,7 @@
       }
       ctx.restore();
 
-      // 5. PASS B: PLAYED HARMONIES (To the LEFT of Playhead — Vivid & Luminous Multi-Layer Glow)
+      // 5. PASS B: PLAYED HARMONIES (To the LEFT of Playhead — Rich Silk Ribbon + Warm Halo)
       const intersections = [];
 
       ctx.save();
@@ -1987,22 +2178,22 @@
         const iy = traceVoicePath(v);
         intersections.push(iy);
 
-        // Outer soft luminous aura
+        // Subtle warm under-ribbon halo (understated, not neon)
         ctx.strokeStyle = VOICE_PALETTE[v].glow;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = v === 4 ? 8.5 : 8.0;
+        ctx.globalAlpha = 0.34;
+        ctx.lineWidth = v === 4 ? 6.5 : 6.0;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.shadowColor = VOICE_PALETTE[v].glow;
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 10;
         ctx.stroke();
 
-        // Inner crisp vibrant core line
+        // Crisp rich core ribbon line
         ctx.strokeStyle = VOICE_PALETTE[v].stroke;
         ctx.globalAlpha = 1.0;
-        ctx.lineWidth = v === 4 ? 3.4 : 3.2;
+        ctx.lineWidth = v === 4 ? 3.2 : 3.0;
         ctx.shadowColor = VOICE_PALETTE[v].glow;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 6;
         ctx.stroke();
       }
       ctx.restore();
@@ -2017,7 +2208,7 @@
 
       // 6. Sweeping Vertical Playhead Line + Top Drag Handle Pill
       ctx.save();
-      ctx.strokeStyle = 'rgba(31, 36, 43, 0.58)';
+      ctx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.58)' : 'rgba(31, 36, 43, 0.58)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(playheadX, 10);
@@ -2043,26 +2234,25 @@
         const style = VOICE_PALETTE[v];
         const dir = sweepEval.directions[v];
         const dirArrow = dir > 0 ? ' ↗' : dir < 0 ? ' ↘' : '';
-        // Ambient radial node halo (pulses wider and brighter like reference glow nodes)
-        const haloRadius = dir !== 0 ? 34 : 26;
+        // Gentle editorial node halo (refined, non-neon)
+        const haloRadius = dir !== 0 ? 22 : 17;
         const halo = ctx.createRadialGradient(playheadX, nodeY, 1.5, playheadX, nodeY, haloRadius);
         halo.addColorStop(0, style.glow);
-        halo.addColorStop(0.55, style.glow);
         halo.addColorStop(1, 'rgba(247, 242, 220, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(playheadX, nodeY, haloRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp circular voice node with luminous ring
+        // Crisp circular voice node
         ctx.beginPath();
-        ctx.arc(playheadX, nodeY, dir !== 0 ? 6.6 : 5.8, 0, Math.PI * 2);
+        ctx.arc(playheadX, nodeY, dir !== 0 ? 6.2 : 5.4, 0, Math.PI * 2);
         ctx.fillStyle = style.stroke;
         ctx.shadowColor = style.glow;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 7;
         ctx.fill();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#181C22';
+        ctx.lineWidth = 1.75;
+        ctx.strokeStyle = theme.surfaceStrong;
         ctx.stroke();
         ctx.shadowBlur = 0;
 
@@ -2159,14 +2349,6 @@
 
         card.addEventListener('click', () => {
           state.selectedBarIndex = idx;
-          VOICE_PALETTE = getPaletteForChord(state.chords[idx], idx);
-          for (let i = 0; i < 5; i++) {
-            const dot = document.getElementById(`legend-dot-${i}`);
-            if (dot && VOICE_PALETTE[i]) {
-              dot.style.backgroundColor = VOICE_PALETTE[i].stroke;
-              dot.style.boxShadow = `0 0 8px ${VOICE_PALETTE[i].glow}`;
-            }
-          }
           syncEditorControls();
           renderChordBarStrip();
           auditionBar(idx);
@@ -2244,7 +2426,6 @@
      */
     function triggerBarPlayback(segInfo) {
       state.playingBarIndex = segInfo.index;
-      updateVoicePaletteFromProgression();
       updateTopHUD(segInfo.chord);
       renderChordBarStrip();
     }
@@ -2360,7 +2541,6 @@
       if (seg.index !== state.playingBarIndex) {
         state.playingBarIndex = seg.index;
         state.selectedBarIndex = seg.index;
-        updateVoicePaletteFromProgression();
         updateTopHUD(seg.chord);
         syncEditorControls();
         renderChordBarStrip();
@@ -2449,7 +2629,7 @@
         : scaleSel;
 
       // 3. Randomize Style if set to "random"
-      const styleKeys = ['neosoul_jazz', 'synthwave', 'cinematic', 'indie_lofi', 'pop_anthem', 'dark_suspense'];
+      const styleKeys = ['neosoul_jazz', 'motown_rnb', 'synthwave', 'cinematic', 'indie_lofi', 'pop_anthem', 'dark_suspense'];
       const style = styleSel === 'random'
         ? styleKeys[Math.floor(Math.random() * styleKeys.length)]
         : styleSel;
@@ -2457,7 +2637,8 @@
       // 4. Randomize Tempo if user hasn't manually pinned the Tempo slider
       if (!state.tempoPinned) {
         const styleTempoRanges = {
-          neosoul_jazz:  [68, 92],
+          neosoul_jazz:  [68, 96],
+          motown_rnb:    [92, 126],
           synthwave:     [88, 126],
           cinematic:     [58, 84],
           indie_lofi:    [66, 88],
@@ -2484,6 +2665,7 @@
 
       const stylePatterns = {
         neosoul_jazz:  [[1, 4, 0, 5], [0, 5, 1, 4], [3, 2, 1, 0], [1, 4, 2, 5], [2, 5, 1, 4]],
+        motown_rnb:    [[0, 3, 4, 0], [0, 5, 1, 4], [3, 4, 2, 5], [0, 1, 2, 3], [5, 1, 4, 0]],
         synthwave:     [[5, 3, 0, 4], [0, 4, 5, 3], [5, 4, 3, 4], [0, 2, 5, 3], [3, 4, 5, 0]],
         cinematic:     [[0, 5, 3, 4], [5, 3, 1, 4], [0, 3, 5, 4], [3, 0, 5, 4], [5, 0, 3, 4]],
         indie_lofi:    [[3, 2, 1, 0], [0, 2, 3, 1], [3, 0, 2, 1], [1, 3, 0, 2], [0, 3, 1, 4]],
@@ -2500,13 +2682,23 @@
         [2, 4, 2, 4]
       ];
 
-      const pool = stylePatterns[style] || stylePatterns.neosoul_jazz;
-      const generatedChords = [];
+      // Occasional snappy Motown / R&B quick-change rhythm bursts (like "I Want You Back" turnarounds)
+      const fastRnbDurationPools = [
+        [1, 1, 2, 4],
+        [2, 1, 1, 4],
+        [1, 1, 1, 1],
+        [2, 2, 2, 2]
+      ];
+      const useFastJazzRnbBurst =
+        style === 'motown_rnb' ||
+        (style === 'neosoul_jazz' && Math.random() < 0.42);
 
-      // Curated smooth resolution cadences with varied, randomized landing voicings
-      // (triads, add9, sus2, 7ths, deceptive vi, and occasional 9ths) so endings stay fresh yet voice-led
-      const majorTonicEndings = ['maj', 'maj7', 'add9', 'sus2', '6/9', 'maj7#11', 'maj9'];
-      const minorTonicEndings = ['min', 'm7', 'sus2', 'm11', 'm9'];
+      const generatedChords = [];
+      const pool = stylePatterns[style] || stylePatterns.neosoul_jazz;
+
+      // Smooth cadence paths (no jarring V->I or constant 9th endings)
+      const majorTonicEndings = ['maj', 'add9', 'sus2', 'maj7', '6/9', 'maj9'];
+      const minorTonicEndings = ['min', 'm7', 'm9', 'm11'];
 
       const smoothCadencePools = {
         major: [
@@ -2592,7 +2784,13 @@
       // 6. Build the body of the progression with smooth voice-leading transitions
       while (generatedChords.length < bodyLimit) {
         const chosenDegrees = pool[Math.floor(Math.random() * pool.length)];
-        const chosenDurations = durationPools[Math.floor(Math.random() * durationPools.length)];
+        const triggerQuickChanges =
+          style === 'motown_rnb'
+            ? Math.random() < 0.65
+            : useFastJazzRnbBurst && Math.random() < 0.48;
+        const chosenDurations = triggerQuickChanges
+          ? fastRnbDurationPools[Math.floor(Math.random() * fastRnbDurationPools.length)]
+          : durationPools[Math.floor(Math.random() * durationPools.length)];
 
         for (let i = 0; i < chosenDegrees.length && generatedChords.length < bodyLimit; i++) {
           let deg = chosenDegrees[i];
@@ -2606,9 +2804,9 @@
           const root = NOTES[(keyIdx + scale.intervals[deg]) % 12];
           let quality = scale.qualities[deg];
 
-          if (style === 'neosoul_jazz') {
+          if (style === 'neosoul_jazz' || style === 'motown_rnb') {
             if (quality === 'maj7' && Math.random() < 0.55) {
-              quality = ['maj9', 'maj7#11', '6/9'][Math.floor(Math.random() * 3)];
+              quality = ['maj9', 'maj7#11', '6/9', 'add9'][Math.floor(Math.random() * 4)];
             }
             if (quality === 'm7' && Math.random() < 0.55) {
               quality = Math.random() < 0.6 ? 'm9' : 'm11';
@@ -2637,11 +2835,11 @@
           const newChord = { root, quality, beats };
 
           // Insert stepwise slash-bass inversions that bridge smoothly into the next chord
-          if (Math.random() < 0.34) {
+          if (Math.random() < (triggerQuickChanges ? 0.45 : 0.34)) {
             const rootPc = NOTES.indexOf(root);
             const def = CHORD_DEFS[quality] || CHORD_DEFS.maj7;
-            const bassInterval = Math.random() < 0.7 ? def.intervals[1] : def.intervals[2];
-            const bassNote = NOTES[(rootPc + bassInterval) % 12];
+            const invChoice = Math.random() < 0.65 ? def.intervals[1] : def.intervals[2];
+            const bassNote = NOTES[(rootPc + invChoice) % 12];
             if (bassNote && bassNote !== root) {
               newChord.bass = bassNote;
             }
@@ -2651,11 +2849,10 @@
         }
       }
 
-      // 7. Append the tailored smooth resolution cadence with randomized ending voicings & beat lengths
+      // 7. Append the tailored smooth resolution cadence, then funnel tonic endings into a pure 2-octave root unison
       const tailSlice = chosenCadence.slice(chosenCadence.length - cadenceLen);
-      const finalBeatChoices = [4, 4, 6, 8];
       tailSlice.forEach((step, idx) => {
-        const isFinalTonic = idx === tailSlice.length - 1;
+        const isFinalStep = idx === tailSlice.length - 1;
         const semitoneOffset = step.chromaticOffset !== undefined
           ? step.chromaticOffset
           : scale.intervals[step.deg];
@@ -2663,25 +2860,39 @@
         const resolvedQuality = step.qualityPool
           ? step.qualityPool[Math.floor(Math.random() * step.qualityPool.length)]
           : step.quality;
-        const chordObj = {
-          root,
-          quality: resolvedQuality,
-          beats: isFinalTonic
-            ? finalBeatChoices[Math.floor(Math.random() * finalBeatChoices.length)]
-            : 2
-        };
+        const isTonicLanding = isFinalStep && (semitoneOffset % 12 === 0);
 
-        if (step.inv && !isFinalTonic) {
-          const rootPc = NOTES.indexOf(root);
-          const def = CHORD_DEFS[resolvedQuality] || CHORD_DEFS.maj7;
-          const interval = step.inv === '1st' ? def.intervals[1] : def.intervals[2];
-          const bassNote = NOTES[(rootPc + interval) % 12];
-          if (bassNote && bassNote !== root) {
-            chordObj.bass = bassNote;
+        if (isTonicLanding) {
+          // Land warmly on the tonic chord first, then shorten/funnel to ONLY the root note in 2 octaves
+          generatedChords.push({
+            root,
+            quality: resolvedQuality,
+            beats: 2
+          });
+          generatedChords.push({
+            root,
+            quality: 'root',
+            beats: [4, 6, 8][Math.floor(Math.random() * 3)]
+          });
+        } else {
+          const chordObj = {
+            root,
+            quality: resolvedQuality,
+            beats: isFinalStep ? [4, 6][Math.floor(Math.random() * 2)] : 2
+          };
+
+          if (step.inv && !isFinalStep) {
+            const rootPc = NOTES.indexOf(root);
+            const def = CHORD_DEFS[resolvedQuality] || CHORD_DEFS.maj7;
+            const interval = step.inv === '1st' ? def.intervals[1] : def.intervals[2];
+            const bassNote = NOTES[(rootPc + interval) % 12];
+            if (bassNote && bassNote !== root) {
+              chordObj.bass = bassNote;
+            }
           }
-        }
 
-        generatedChords.push(chordObj);
+          generatedChords.push(chordObj);
+        }
       });
 
       state.chords = generatedChords;

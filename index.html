@@ -4153,27 +4153,55 @@
         eCtx.textBaseline = 'middle';
         eCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel}  •  ${state.bpm} BPM  •  ${formatChordSymbol(seg.chord)} (${getRomanNumeral(seg.chord)})`, 48, 36);
 
-        // Bottom Live Guitar Chord Chart Row
+        // Bottom Live Active Guitar Chord Chart (Only Active Chord + Up Next Cue)
         const chartY = 754;
         const chartH = 264;
-        const visibleChords = [];
-        for (let offset = -1; offset <= 4; offset++) {
-          const cIdx = (seg.index + offset + state.chords.length) % state.chords.length;
-          visibleChords.push({ idx: cIdx, chord: state.chords[cIdx], isCurrent: offset === 0 });
-        }
-        const cardW = Math.floor((outW - 96 - (visibleChords.length - 1) * 16) / visibleChords.length);
+        const activeCardW = 290;
+        const activeCardX = Math.round((outW - activeCardW) / 2);
 
-        visibleChords.forEach((item, idx) => {
-          const cx = 48 + idx * (cardW + 16);
-          drawGuitarChordChart(eCtx, item.chord, cx, chartY, cardW, chartH, theme);
-          if (item.isCurrent) {
-            eCtx.strokeStyle = theme.accent;
-            eCtx.lineWidth = 3;
-            eCtx.beginPath();
-            eCtx.roundRect(cx, chartY, cardW, chartH, 16);
-            eCtx.stroke();
-          }
-        });
+        drawGuitarChordChart(eCtx, seg.chord, activeCardX, chartY, activeCardW, chartH, theme);
+        eCtx.strokeStyle = theme.accent;
+        eCtx.lineWidth = 3;
+        eCtx.beginPath();
+        eCtx.roundRect(activeCardX, chartY, activeCardW, chartH, 16);
+        eCtx.stroke();
+
+        // Subtle "NOW PLAYING" badge above/inside active chart
+        eCtx.save();
+        eCtx.fillStyle = theme.accent;
+        eCtx.font = '800 11px "JetBrains Mono", monospace';
+        eCtx.textAlign = 'left';
+        eCtx.textBaseline = 'top';
+        eCtx.fillText(`BAR ${seg.index + 1}/${state.chords.length}`, activeCardX + 16, chartY + 14);
+        eCtx.restore();
+
+        // Compact "UP NEXT" pill to the right if there is a following chord
+        if (state.chords.length > 1) {
+          const nextIdx = (seg.index + 1) % state.chords.length;
+          const nextChord = state.chords[nextIdx];
+          const nextX = activeCardX + activeCardW + 24;
+          const nextY = chartY + Math.round((chartH - 76) / 2);
+
+          eCtx.save();
+          eCtx.fillStyle = theme.surface;
+          eCtx.strokeStyle = theme.border;
+          eCtx.lineWidth = 1.5;
+          eCtx.beginPath();
+          eCtx.roundRect(nextX, nextY, 176, 76, 12);
+          eCtx.fill();
+          eCtx.stroke();
+
+          eCtx.fillStyle = theme.muted;
+          eCtx.font = '700 11px "JetBrains Mono", monospace';
+          eCtx.textAlign = 'left';
+          eCtx.textBaseline = 'top';
+          eCtx.fillText('NEXT CHORD', nextX + 14, nextY + 12);
+
+          eCtx.fillStyle = theme.ink;
+          eCtx.font = '800 22px "Inter", sans-serif';
+          eCtx.fillText(formatChordSymbol(nextChord), nextX + 14, nextY + 32);
+          eCtx.restore();
+        }
 
         // Harmonia Watermark
         eCtx.save();

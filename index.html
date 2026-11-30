@@ -199,8 +199,9 @@
         </div>
         <div class="mt-1 flex items-center gap-1 flex-wrap">
           <span id="bg-preset-dot" class="w-2 h-2 rounded-full bg-[var(--accent)] shadow-2xs shrink-0 transition-colors duration-500"></span>
-          <select id="bg-color-select" aria-label="Background Color Preset" title="Background Color Preset" class="text-[10px] font-semibold rounded-md px-1.5 py-0.5 shadow-2xs max-w-[165px] truncate">
+          <select id="bg-color-select" aria-label="Background Color Preset" title="Background Color Preset" class="text-[10px] font-semibold rounded-md px-1.5 py-0.5 shadow-2xs max-w-[168px] truncate">
             <option value="auto" selected>Auto</option>
+            <option value="random">Random Variation</option>
             <option value="warm_nostalgic">Warm &amp; Nostalgic</option>
             <option value="bright_uplifting">Bright &amp; Uplifting</option>
             <option value="melancholic_wistful">Melancholic &amp; Wistful</option>
@@ -419,17 +420,30 @@
           <label for="preset-select" class="text-xs font-extrabold tracking-tight text-[var(--ink)] whitespace-nowrap">Presets</label>
           <select id="preset-select" aria-label="Curated Presets" class="text-[11px] font-semibold rounded-lg px-2 py-1 flex-1 min-w-0">
             <option value="none" selected>Random (No Preset)</option>
-            <option value="eb_dorian_chorale">Eb Dorian Sacred Chorale (Ebm–Ab–Db–Bbm/Eb)</option>
-            <option value="jazz_classic">Classic ii–V–I (Cmaj7–Am7–Dm7–G7)</option>
-            <option value="slash_bass_walk">Stepwise Slash Bass Walk (G–D/F#–Em7–C7/E)</option>
-            <option value="extended_journey">16-Bar Grand Odyssey (C Major)</option>
-            <option value="epic_24_suite">24-Bar Harmonic Suite (A Minor)</option>
-            <option value="held_cadence">Held Cadence (2b–2b–4b–8b)</option>
-            <option value="neo_soul">Neo-Soul Silk (Fm9–Bb13–Ebmaj9–C7)</option>
-            <option value="synthwave_outrun">Synthwave Horizon (Am9–Fmaj7–Cadd9–G)</option>
-            <option value="cinematic_sad">Cinematic Wistful (Dm9–Bbmaj7–Gm7–A7)</option>
-            <option value="indie_lofi">Indie Lo-Fi Drift (Fmaj7–Em7–Dm9–Cmaj7)</option>
-            <option value="dark_suspense">Dark Suspense (Cm9–Abmaj7–F#dim7–G7)</option>
+            <optgroup label="Curated Progressions">
+              <option value="eb_dorian_chorale">Eb Dorian Sacred Chorale (Ebm–Ab–Db–Bbm/Eb)</option>
+              <option value="jazz_classic">Classic ii–V–I (Cmaj7–Am7–Dm7–G7)</option>
+              <option value="slash_bass_walk">Stepwise Slash Bass Walk (G–D/F#–Em7–C7/E)</option>
+              <option value="extended_journey">16-Bar Grand Odyssey (C Major)</option>
+              <option value="epic_24_suite">24-Bar Harmonic Suite (A Minor)</option>
+              <option value="held_cadence">Held Cadence (2b–2b–4b–8b)</option>
+              <option value="neo_soul">Neo-Soul Silk (Fm9–Bb13–Ebmaj9–C7)</option>
+              <option value="synthwave_outrun">Synthwave Horizon (Am9–Fmaj7–Cadd9–G)</option>
+              <option value="cinematic_sad">Cinematic Wistful (Dm9–Bbmaj7–Gm7–A7)</option>
+              <option value="indie_lofi">Indie Lo-Fi Drift (Fmaj7–Em7–Dm9–Cmaj7)</option>
+              <option value="dark_suspense">Dark Suspense (Cm9–Abmaj7–F#dim7–G7)</option>
+            </optgroup>
+            <optgroup label="Cadence Types">
+              <option value="cadence_authentic_pac">Perfect Authentic Cadence (PAC: I–IV–V7–I)</option>
+              <option value="cadence_authentic_iac">Imperfect Authentic Cadence (IAC: I–ii6–V7/3rd–I)</option>
+              <option value="cadence_plagal">Plagal Cadence (Amen: I–vi–IV–I)</option>
+              <option value="cadence_minor_plagal">Minor Plagal Cadence (I–IV–iv–I)</option>
+              <option value="cadence_half">Half Cadence (Open Susp: I–vi–ii7–V)</option>
+              <option value="cadence_deceptive">Deceptive Cadence (I–IV–V7–vi)</option>
+              <option value="cadence_phrygian_half">Phrygian Half Cadence (i–bVII–iv6–V)</option>
+              <option value="cadence_andalusian">Andalusian Cadence (i–bVII–bVI–V7)</option>
+              <option value="cadence_backdoor">Backdoor Cadence (Imaj7–iv7–bVII7–Imaj7)</option>
+            </optgroup>
           </select>
         </div>
 
@@ -1436,6 +1450,132 @@
           { root: 'F#', quality: 'dim7', beats: 2 },
           { root: 'G',  quality: '7',    beats: 6 }
         ]
+      },
+      cadence_authentic_pac: {
+        key: 'C',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 72,
+        timbre: 'french_horn_chorale',
+        vibe: 'sacred_chorale',
+        chords: [
+          { root: 'C', quality: 'maj', beats: 4 },
+          { root: 'F', quality: 'maj', beats: 4 },
+          { root: 'G', quality: '7',   beats: 4 },
+          { root: 'C', quality: 'maj', beats: 4 }
+        ]
+      },
+      cadence_authentic_iac: {
+        key: 'F',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 74,
+        timbre: 'vocal_chorale',
+        vibe: 'vocal_chorale',
+        chords: [
+          { root: 'F', quality: 'maj', beats: 4 },
+          { root: 'G', quality: 'min', bass: 'Bb', beats: 4 },
+          { root: 'C', quality: '7',   bass: 'E',  beats: 4 },
+          { root: 'F', quality: 'maj', beats: 4 }
+        ]
+      },
+      cadence_plagal: {
+        key: 'G',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 68,
+        timbre: 'cathedral_chorale',
+        vibe: 'cathedral_chorale',
+        chords: [
+          { root: 'G', quality: 'maj', beats: 4 },
+          { root: 'E', quality: 'min', beats: 4 },
+          { root: 'C', quality: 'maj', beats: 4 },
+          { root: 'G', quality: 'maj', beats: 4 }
+        ]
+      },
+      cadence_minor_plagal: {
+        key: 'Eb',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 70,
+        timbre: 'lush_string_ensemble',
+        vibe: 'melancholic_wistful',
+        chords: [
+          { root: 'Eb', quality: 'maj7', beats: 4 },
+          { root: 'Ab', quality: 'maj7', beats: 4 },
+          { root: 'Ab', quality: 'min',  beats: 4 },
+          { root: 'Eb', quality: 'maj9', beats: 4 }
+        ]
+      },
+      cadence_half: {
+        key: 'D',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 76,
+        timbre: 'chamber_string_quartet',
+        vibe: 'dreamy_ethereal',
+        chords: [
+          { root: 'D', quality: 'maj',  beats: 4 },
+          { root: 'B', quality: 'min',  beats: 4 },
+          { root: 'E', quality: 'm7',   beats: 4 },
+          { root: 'A', quality: 'sus4', beats: 4 }
+        ]
+      },
+      cadence_deceptive: {
+        key: 'C',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 74,
+        timbre: 'warm_analog',
+        vibe: 'warm_nostalgic',
+        chords: [
+          { root: 'C', quality: 'maj7', beats: 4 },
+          { root: 'F', quality: 'maj7', beats: 4 },
+          { root: 'G', quality: '7',    beats: 4 },
+          { root: 'A', quality: 'm9',   beats: 4 }
+        ]
+      },
+      cadence_phrygian_half: {
+        key: 'A',
+        scale: 'minor',
+        spellingMode: 'smart',
+        bpm: 66,
+        timbre: 'warm_cello_viola',
+        vibe: 'dark_cinematic',
+        chords: [
+          { root: 'A', quality: 'min', beats: 4 },
+          { root: 'G', quality: 'maj', beats: 4 },
+          { root: 'D', quality: 'min', bass: 'F', beats: 4 },
+          { root: 'E', quality: 'maj', beats: 4 }
+        ]
+      },
+      cadence_andalusian: {
+        key: 'A',
+        scale: 'harmonic_minor',
+        spellingMode: 'smart',
+        bpm: 84,
+        timbre: 'plucked_nylon',
+        vibe: 'tense_dramatic',
+        chords: [
+          { root: 'A', quality: 'min',  beats: 4 },
+          { root: 'G', quality: 'maj',  beats: 4 },
+          { root: 'F', quality: 'maj7', beats: 4 },
+          { root: 'E', quality: '7',    beats: 4 }
+        ]
+      },
+      cadence_backdoor: {
+        key: 'C',
+        scale: 'major',
+        spellingMode: 'smart',
+        bpm: 78,
+        timbre: 'rhodes_keys',
+        vibe: 'soulful_groovy',
+        chords: [
+          { root: 'C',  quality: 'maj9', beats: 4 },
+          { root: 'F',  quality: 'm9',   beats: 4 },
+          { root: 'Bb', quality: '13',   beats: 4 },
+          { root: 'C',  quality: 'maj9', beats: 4 }
+        ]
       }
     };
 
@@ -1727,21 +1867,29 @@
 
         if (!prevUpper) {
           const initial = [];
-          let ceiling = 72;
+          let ceiling = 73;
           const orderedPcs = [pitchClasses[3], pitchClasses[2], pitchClasses[1], pitchClasses[0]];
           orderedPcs.forEach((pc) => {
             let note = ceiling;
             while (((note % 12) + 12) % 12 !== pc) note--;
-            if (note < 57) note += 12;
-            if (suppressSecondClashes && initial.length > 0) {
+            if (note < 56) note += 12;
+            if (initial.length > 0) {
               const prevN = initial[initial.length - 1];
-              const gapSemis = Math.abs(prevN - note) % 12;
-              if (gapSemis === 1 || gapSemis === 2) {
-                for (let step = 1; step <= 4; step++) {
+              const rawGap = Math.abs(prevN - note);
+              const gapSemis = rawGap % 12;
+              const avoidTightRub = suppressSecondClashes
+                ? (gapSemis === 1 || gapSemis === 2)
+                : (rawGap <= 2 || gapSemis === 1);
+              if (avoidTightRub) {
+                for (let step = 1; step <= 6; step++) {
                   const alt = note - step;
-                  if (alt >= 55 && ((alt % 12) + 12) % 12 === pc) {
-                    const altGap = Math.abs(prevN - alt) % 12;
-                    if (altGap !== 1 && altGap !== 2) {
+                  if (alt >= 54 && ((alt % 12) + 12) % 12 === pc) {
+                    const altRaw = Math.abs(prevN - alt);
+                    const altGap = altRaw % 12;
+                    const stillRubs = suppressSecondClashes
+                      ? (altGap === 1 || altGap === 2)
+                      : (altRaw <= 2 || altGap === 1);
+                    if (!stillRubs) {
                       note = alt;
                       break;
                     }
@@ -1750,7 +1898,7 @@
               }
             }
             initial.push(note);
-            ceiling = note - 2;
+            ceiling = note - 3;
           });
           initial.sort((a, b) => b - a);
           prevUpper = initial;
@@ -1776,7 +1924,7 @@
               let bestNote = prevNote;
               let minVoiceCost = Infinity;
 
-              for (let m = 55; m <= 76; m++) {
+              for (let m = 54; m <= 76; m++) {
                 if (((m % 12) + 12) % 12 === targetPc) {
                   const diff = Math.abs(m - prevNote);
                   let voiceCost = diff === 0
@@ -1806,21 +1954,31 @@
               if (candidate[i] !== sortedDesc[i]) cost += 8;
             }
 
+            // Global consonance & open-spacing guardrails across all presets/styles
             for (let i = 0; i < 3; i++) {
               const rawDiff = sortedDesc[i] - sortedDesc[i + 1];
               const modSemis = ((rawDiff % 12) + 12) % 12;
 
               if (rawDiff === 0) {
-                cost += 6;
+                cost += 7.5;
               } else if (suppressSecondClashes) {
-                if (modSemis === 1) cost += 22;
-                else if (modSemis === 2) cost += 14.5;
-              } else if (!chordTense && modSemis === 1) {
-                cost += 3.5;
+                if (modSemis === 1) cost += 24;
+                else if (modSemis === 2) cost += 16;
+              } else {
+                // Penalize harsh adjacent minor seconds (1 semitone) and tight major seconds (2 semitones)
+                if (rawDiff === 1) cost += 19;
+                else if (modSemis === 1) cost += 12.5;
+                else if (rawDiff === 2) cost += 9.5;
+                else if (modSemis === 2 && !chordTense) cost += 6.0;
               }
 
-              if (rawDiff > 9) cost += (rawDiff - 9) * 0.6;
+              // Keep warm open spacing without wide hollow gaps
+              if (rawDiff > 10) cost += (rawDiff - 10) * 0.55;
             }
+
+            // Also prevent low-register muddiness between lowest upper voice (V4) and Bass
+            const tenorBassGap = sortedDesc[3] - bassMidi;
+            if (tenorBassGap < 7) cost += (7 - tenorBassGap) * 2.2;
 
             if (cost < bestCost) {
               bestCost = cost;
@@ -2076,6 +2234,9 @@
         this.volume = 0.8;
         this.baseCutoff = 2300;
         this.timbre = 'warm_analog';
+        this.voiceFamily = 'synth';
+        this.leslieRateLfo = null;
+        this.leslieDepthGain = null;
       }
 
       init() {
@@ -2121,6 +2282,15 @@
           lfoGainR.connect(this.chorusDelayR.delayTime);
           lfo.start();
 
+          // Dedicated rotary/Leslie modulation bus for organ & ensemble richness
+          this.leslieRateLfo = this.ctx.createOscillator();
+          this.leslieRateLfo.frequency.value = 4.2;
+          this.leslieDepthGain = this.ctx.createGain();
+          this.leslieDepthGain.gain.value = 0;
+          this.leslieRateLfo.connect(this.leslieDepthGain);
+          this.leslieDepthGain.connect(this.filter.frequency);
+          this.leslieRateLfo.start();
+
           this.echoDelay = this.ctx.createDelay();
           this.echoDelay.delayTime.value = 0.34;
           this.echoFeedback = this.ctx.createGain();
@@ -2147,26 +2317,57 @@
           for (let i = 0; i < 5; i++) {
             const oscA = this.ctx.createOscillator();
             const oscB = this.ctx.createOscillator();
+            const oscC = this.ctx.createOscillator();
+            const oscD = this.ctx.createOscillator();
+            const gainA = this.ctx.createGain();
+            const gainB = this.ctx.createGain();
+            const gainC = this.ctx.createGain();
+            const gainD = this.ctx.createGain();
             const voiceGain = this.ctx.createGain();
 
             oscA.type = i === 4 ? 'triangle' : 'sawtooth';
             oscB.type = 'triangle';
+            oscC.type = 'sine';
+            oscD.type = 'sine';
+
             oscA.detune.value = i === 4 ? 0 : -5;
             oscB.detune.value = i === 4 ? 0 : 6;
+            oscC.detune.value = 0;
+            oscD.detune.value = 0;
 
             const baseFreq = i === 4 ? 110 : 261.63;
             oscA.frequency.value = baseFreq;
             oscB.frequency.value = baseFreq;
+            oscC.frequency.value = baseFreq * 2;
+            oscD.frequency.value = baseFreq * 1.5;
+
+            gainA.gain.value = i === 4 ? 0.28 : 0.16;
+            gainB.gain.value = i === 4 ? 0.12 : 0.10;
+            gainC.gain.value = 0.0;
+            gainD.gain.value = 0.0;
             voiceGain.gain.value = i === 4 ? 0.28 : 0.17;
 
-            oscA.connect(voiceGain);
-            oscB.connect(voiceGain);
+            oscA.connect(gainA);
+            oscB.connect(gainB);
+            oscC.connect(gainC);
+            oscD.connect(gainD);
+            gainA.connect(voiceGain);
+            gainB.connect(voiceGain);
+            gainC.connect(voiceGain);
+            gainD.connect(voiceGain);
             voiceGain.connect(this.filter);
 
             oscA.start();
             oscB.start();
+            oscC.start();
+            oscD.start();
 
-            this.voices.push({ oscA, oscB, voiceGain });
+            this.voices.push({
+              oscA, oscB, oscC, oscD,
+              gainA, gainB, gainC, gainD,
+              voiceGain,
+              lastFreq: baseFreq
+            });
           }
 
           this.isReady = true;
@@ -2178,39 +2379,165 @@
 
       applyTimbre(timbreKey) {
         this.timbre = timbreKey;
+
+        const organConfigs = {
+          glass_organ: {
+            family: 'organ',
+            waveA: 'sine', waveB: 'sine', waveC: 'sine', waveD: 'sine',
+            ratioA: 1.0, ratioB: 2.0, ratioC: 4.0, ratioD: 2.998,
+            ampA: 0.22, ampB: 0.18, ampC: 0.11, ampD: 0.07,
+            detune: 2.5, q: 1.15, echo: 0.42, leslieHz: 3.4, leslieDepth: 110,
+            attackSec: 0.012, swellSec: 0.06
+          },
+          hammond_drawbar: {
+            family: 'organ',
+            waveA: 'sine', waveB: 'sine', waveC: 'sine', waveD: 'triangle',
+            ratioA: 1.0, ratioB: 2.0, ratioC: 2.998, ratioD: 0.5,
+            ampA: 0.24, ampB: 0.20, ampC: 0.12, ampD: 0.14,
+            detune: 4.0, q: 1.35, echo: 0.26, leslieHz: 5.4, leslieDepth: 220,
+            attackSec: 0.008, swellSec: 0.04
+          }
+        };
+
+        const stringConfigs = {
+          lush_string_ensemble: {
+            family: 'strings',
+            waveA: 'sawtooth', waveB: 'sawtooth', waveC: 'triangle', waveD: 'sine',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 0.5,
+            ampA: 0.15, ampB: 0.15, ampC: 0.05, ampD: 0.08,
+            detune: 14, q: 0.85, echo: 0.46, leslieHz: 0.25, leslieDepth: 0,
+            attackSec: 0.24, swellSec: 0.55
+          },
+          warm_cello_viola: {
+            family: 'strings',
+            waveA: 'sawtooth', waveB: 'triangle', waveC: 'sine', waveD: 'sine',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 0.5, ratioD: 1.5,
+            ampA: 0.17, ampB: 0.14, ampC: 0.12, ampD: 0.03,
+            detune: 9, q: 0.95, echo: 0.36, leslieHz: 0.2, leslieDepth: 0,
+            attackSec: 0.20, swellSec: 0.48
+          },
+          chamber_string_quartet: {
+            family: 'strings',
+            waveA: 'triangle', waveB: 'sawtooth', waveC: 'sine', waveD: 'triangle',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 1.0,
+            ampA: 0.16, ampB: 0.12, ampC: 0.06, ampD: 0.08,
+            detune: 6.5, q: 1.05, echo: 0.30, leslieHz: 0.3, leslieDepth: 0,
+            attackSec: 0.16, swellSec: 0.40
+          },
+          tape_string_pad: {
+            family: 'strings',
+            waveA: 'triangle', waveB: 'sawtooth', waveC: 'sine', waveD: 'sine',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 0.5,
+            ampA: 0.16, ampB: 0.11, ampC: 0.07, ampD: 0.09,
+            detune: 11, q: 0.8, echo: 0.48, leslieHz: 0.18, leslieDepth: 0,
+            attackSec: 0.28, swellSec: 0.62
+          }
+        };
+
+        const brassConfigs = {
+          french_horn_chorale: {
+            family: 'brass',
+            waveA: 'sawtooth', waveB: 'triangle', waveC: 'sine', waveD: 'triangle',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 0.5,
+            ampA: 0.18, ampB: 0.14, ampC: 0.07, ampD: 0.11,
+            detune: 7.5, q: 1.85, echo: 0.38, leslieHz: 0, leslieDepth: 0,
+            attackSec: 0.09, swellSec: 0.26
+          },
+          trombone_section: {
+            family: 'brass',
+            waveA: 'sawtooth', waveB: 'sawtooth', waveC: 'square', waveD: 'triangle',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 1.0, ratioD: 0.5,
+            ampA: 0.19, ampB: 0.14, ampC: 0.05, ampD: 0.10,
+            detune: 10.5, q: 2.1, echo: 0.30, leslieHz: 0, leslieDepth: 0,
+            attackSec: 0.07, swellSec: 0.22
+          },
+          bright_brass_ensemble: {
+            family: 'brass',
+            waveA: 'sawtooth', waveB: 'sawtooth', waveC: 'square', waveD: 'sine',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 3.0,
+            ampA: 0.20, ampB: 0.16, ampC: 0.08, ampD: 0.05,
+            detune: 13.5, q: 2.4, echo: 0.26, leslieHz: 0, leslieDepth: 0,
+            attackSec: 0.05, swellSec: 0.18
+          },
+          analog_synth_brass: {
+            family: 'brass',
+            waveA: 'sawtooth', waveB: 'square', waveC: 'sawtooth', waveD: 'triangle',
+            ratioA: 1.0, ratioB: 1.0, ratioC: 2.0, ratioD: 0.5,
+            ampA: 0.19, ampB: 0.09, ampC: 0.08, ampD: 0.08,
+            detune: 12, q: 2.6, echo: 0.30, leslieHz: 0, leslieDepth: 0,
+            attackSec: 0.06, swellSec: 0.20
+          }
+        };
+
+        const synthConfigs = {
+          warm_analog:    { waveA: 'sawtooth', waveB: 'triangle', detune: 6,  subOctave: false, q: 1.5, echo: 0.22 },
+          juno_pad:       { waveA: 'sawtooth', waveB: 'sawtooth', detune: 13, subOctave: false, q: 1.1, echo: 0.35 },
+          cs80_vangelis:  { waveA: 'sawtooth', waveB: 'sawtooth', detune: 17, subOctave: true,  q: 2.4, echo: 0.42 },
+          prophet_brass:  { waveA: 'sawtooth', waveB: 'sawtooth', detune: 9,  subOctave: false, q: 2.9, echo: 0.20 },
+          moog_sub_lead:  { waveA: 'sawtooth', waveB: 'square',   detune: 5,  subOctave: true,  q: 3.1, echo: 0.24 },
+          arp_odyssey:    { waveA: 'square',   waveB: 'square',   detune: 10, subOctave: false, q: 3.3, echo: 0.26 },
+          rhodes_keys:    { waveA: 'sine',     waveB: 'triangle', detune: 3,  subOctave: false, q: 2.2, echo: 0.20 },
+          wurlitzer_reed: { waveA: 'triangle', waveB: 'square',   detune: 4,  subOctave: false, q: 2.7, echo: 0.18 },
+          clavinet_funk:  { waveA: 'square',   waveB: 'sawtooth', detune: 2,  subOctave: false, q: 3.8, echo: 0.14 },
+          dx7_fm_bell:    { waveA: 'sine',     waveB: 'triangle', detune: 4,  subOctave: false, q: 3.6, echo: 0.32, octaveUpB: true },
+          velvet_lead:    { waveA: 'square',   waveB: 'sawtooth', detune: 7,  subOctave: false, q: 2.6, echo: 0.30 },
+          plucked_nylon:  { waveA: 'triangle', waveB: 'sine',     detune: 2,  subOctave: false, q: 1.8, echo: 0.26 },
+          koto_harp:      { waveA: 'triangle', waveB: 'square',   detune: 3,  subOctave: false, q: 3.0, echo: 0.34, octaveUpB: true },
+          prism_shimmer:  { waveA: 'triangle', waveB: 'sine',     detune: 15, subOctave: false, q: 2.1, echo: 0.45, octaveUpB: true }
+        };
+
+        const specialCfg = organConfigs[timbreKey] || stringConfigs[timbreKey] || brassConfigs[timbreKey];
+        this.voiceFamily = specialCfg ? specialCfg.family : 'synth';
+        this.activeProfile = specialCfg || null;
+
         if (!this.isReady || !this.ctx) return;
         const now = this.ctx.currentTime;
 
-        const configs = {
-          warm_analog:            { waveA: 'sawtooth', waveB: 'triangle', detune: 6,  subOctave: false, q: 1.5, echo: 0.22 },
-          juno_pad:               { waveA: 'sawtooth', waveB: 'sawtooth', detune: 13, subOctave: false, q: 1.1, echo: 0.35 },
-          cs80_vangelis:          { waveA: 'sawtooth', waveB: 'sawtooth', detune: 17, subOctave: true,  q: 2.4, echo: 0.42 },
-          prophet_brass:          { waveA: 'sawtooth', waveB: 'sawtooth', detune: 9,  subOctave: false, q: 2.9, echo: 0.20 },
-          moog_sub_lead:          { waveA: 'sawtooth', waveB: 'square',   detune: 5,  subOctave: true,  q: 3.1, echo: 0.24 },
-          arp_odyssey:            { waveA: 'square',   waveB: 'square',   detune: 10, subOctave: false, q: 3.3, echo: 0.26 },
-          rhodes_keys:            { waveA: 'sine',     waveB: 'triangle', detune: 3,  subOctave: false, q: 2.2, echo: 0.20 },
-          wurlitzer_reed:         { waveA: 'triangle', waveB: 'square',   detune: 4,  subOctave: false, q: 2.7, echo: 0.18 },
-          clavinet_funk:          { waveA: 'square',   waveB: 'sawtooth', detune: 2,  subOctave: false, q: 3.8, echo: 0.14 },
-          dx7_fm_bell:            { waveA: 'sine',     waveB: 'triangle', detune: 4,  subOctave: false, q: 3.6, echo: 0.32, octaveUpB: true },
-          glass_organ:            { waveA: 'sine',     waveB: 'sine',     detune: 5,  subOctave: false, q: 1.4, echo: 0.40, octaveUpB: true },
-          hammond_drawbar:        { waveA: 'sine',     waveB: 'triangle', detune: 7,  subOctave: true,  q: 1.3, echo: 0.22 },
-          velvet_lead:            { waveA: 'square',   waveB: 'sawtooth', detune: 7,  subOctave: false, q: 2.6, echo: 0.30 },
-          plucked_nylon:          { waveA: 'triangle', waveB: 'sine',     detune: 2,  subOctave: false, q: 1.8, echo: 0.26 },
-          koto_harp:              { waveA: 'triangle', waveB: 'square',   detune: 3,  subOctave: false, q: 3.0, echo: 0.34, octaveUpB: true },
-          prism_shimmer:          { waveA: 'triangle', waveB: 'sine',     detune: 15, subOctave: false, q: 2.1, echo: 0.45, octaveUpB: true },
-          french_horn_chorale:    { waveA: 'sawtooth', waveB: 'triangle', detune: 8,  subOctave: true,  q: 2.2, echo: 0.36 },
-          trombone_section:       { waveA: 'sawtooth', waveB: 'square',   detune: 11, subOctave: false, q: 2.6, echo: 0.28 },
-          bright_brass_ensemble:  { waveA: 'sawtooth', waveB: 'sawtooth', detune: 15, subOctave: false, q: 3.1, echo: 0.25 },
-          analog_synth_brass:     { waveA: 'sawtooth', waveB: 'square',   detune: 14, subOctave: false, q: 3.4, echo: 0.30 },
-          lush_string_ensemble:   { waveA: 'sawtooth', waveB: 'sawtooth', detune: 18, subOctave: false, q: 1.2, echo: 0.42 },
-          warm_cello_viola:       { waveA: 'sawtooth', waveB: 'triangle', detune: 10, subOctave: true,  q: 1.5, echo: 0.34 },
-          chamber_string_quartet: { waveA: 'triangle', waveB: 'sawtooth', detune: 7,  subOctave: false, q: 1.7, echo: 0.28 },
-          tape_string_pad:        { waveA: 'triangle', waveB: 'sine',     detune: 14, subOctave: false, q: 1.1, echo: 0.45, octaveUpB: true }
-        };
+        if (specialCfg) {
+          this.filter.type = specialCfg.family === 'brass' ? 'lowpass' : (specialCfg.family === 'strings' ? 'lowpass' : 'lowpass');
+          this.filter.Q.setTargetAtTime(specialCfg.q, now, 0.05);
+          this.echoFeedback.gain.setTargetAtTime(specialCfg.echo, now, 0.05);
 
-        const cfg = configs[timbreKey] || configs.warm_analog;
+          if (this.leslieRateLfo && this.leslieDepthGain) {
+            this.leslieRateLfo.frequency.setTargetAtTime(Math.max(0.1, specialCfg.leslieHz || 0.1), now, 0.08);
+            this.leslieDepthGain.gain.setTargetAtTime(specialCfg.leslieDepth || 0, now, 0.08);
+          }
+
+          this.voices.forEach((v, idx) => {
+            const isBass = idx === 4;
+            v.oscA.type = isBass && specialCfg.family === 'organ' ? 'sine' : specialCfg.waveA;
+            v.oscB.type = isBass && specialCfg.family === 'organ' ? 'sine' : specialCfg.waveB;
+            v.oscC.type = specialCfg.waveC;
+            v.oscD.type = specialCfg.waveD;
+
+            const spreadOffsets = [-1.4, -0.5, 0.5, 1.4];
+            const spread = isBass ? 0 : (spreadOffsets[idx] || 0) * (specialCfg.detune * 0.45);
+            v.oscA.detune.setTargetAtTime(spread - specialCfg.detune * 0.4, now, 0.04);
+            v.oscB.detune.setTargetAtTime(spread + specialCfg.detune * 0.4, now, 0.04);
+            v.oscC.detune.setTargetAtTime(spread * 0.6, now, 0.04);
+            v.oscD.detune.setTargetAtTime(spread * 0.4, now, 0.04);
+
+            const bassScale = isBass ? 1.35 : 1.0;
+            v.gainA.gain.setTargetAtTime(specialCfg.ampA * bassScale, now, 0.05);
+            v.gainB.gain.setTargetAtTime(specialCfg.ampB * bassScale, now, 0.05);
+            v.gainC.gain.setTargetAtTime(isBass && specialCfg.family !== 'organ' ? 0 : specialCfg.ampC, now, 0.05);
+            v.gainD.gain.setTargetAtTime(isBass ? specialCfg.ampD * 1.25 : specialCfg.ampD * 0.75, now, 0.05);
+
+            const baseF = v.lastFreq || (isBass ? 110 : 261.63);
+            v.oscA.frequency.setTargetAtTime(baseF * specialCfg.ratioA, now, 0.03);
+            v.oscB.frequency.setTargetAtTime(baseF * specialCfg.ratioB, now, 0.03);
+            v.oscC.frequency.setTargetAtTime(baseF * specialCfg.ratioC, now, 0.03);
+            v.oscD.frequency.setTargetAtTime(baseF * specialCfg.ratioD, now, 0.03);
+          });
+          return;
+        }
+
+        const cfg = synthConfigs[timbreKey] || synthConfigs.warm_analog;
         this.filter.Q.setTargetAtTime(cfg.q, now, 0.05);
         this.echoFeedback.gain.setTargetAtTime(cfg.echo, now, 0.05);
+        if (this.leslieDepthGain) {
+          this.leslieDepthGain.gain.setTargetAtTime(0, now, 0.06);
+        }
 
         this.voices.forEach((v, idx) => {
           v.oscA.type = idx === 4 ? 'triangle' : cfg.waveA;
@@ -2221,7 +2548,60 @@
             : cfg.detune + (cfg.octaveUpB ? 1200 : cfg.subOctave ? -1200 : 0);
           v.oscA.detune.setTargetAtTime(baseDetuneA, now, 0.04);
           v.oscB.detune.setTargetAtTime(baseDetuneB, now, 0.04);
+          v.gainA.gain.setTargetAtTime(idx === 4 ? 0.24 : 0.16, now, 0.05);
+          v.gainB.gain.setTargetAtTime(idx === 4 ? 0.12 : 0.12, now, 0.05);
+          v.gainC.gain.setTargetAtTime(0, now, 0.05);
+          v.gainD.gain.setTargetAtTime(0, now, 0.05);
+
+          const baseF = v.lastFreq || (idx === 4 ? 110 : 261.63);
+          v.oscA.frequency.setTargetAtTime(baseF, now, 0.03);
+          v.oscB.frequency.setTargetAtTime(baseF, now, 0.03);
         });
+      }
+
+      setVoiceFrequencies(voice, freq, tau = 0.012) {
+        voice.lastFreq = freq;
+        const now = this.ctx.currentTime;
+        const prof = this.activeProfile;
+        const rA = prof ? prof.ratioA : 1.0;
+        const rB = prof ? prof.ratioB : 1.0;
+        const rC = prof ? prof.ratioC : 2.0;
+        const rD = prof ? prof.ratioD : 1.0;
+
+        voice.oscA.frequency.setTargetAtTime(freq * rA, now, tau);
+        voice.oscB.frequency.setTargetAtTime(freq * rB, now, tau);
+        voice.oscC.frequency.setTargetAtTime(freq * rC, now, tau);
+        voice.oscD.frequency.setTargetAtTime(freq * rD, now, tau);
+      }
+
+      applyArticulationContour(triggerNewNote = false) {
+        if (!this.isReady || !this.ctx || !triggerNewNote) return;
+        const now = this.ctx.currentTime;
+        const prof = this.activeProfile;
+
+        if (this.voiceFamily === 'strings' && prof) {
+          // Slow bowed string swell
+          this.filter.frequency.cancelScheduledValues(now);
+          this.filter.frequency.setValueAtTime(Math.max(240, this.baseCutoff * 0.42), now);
+          this.filter.frequency.linearRampToValueAtTime(
+            Math.min(5400, this.baseCutoff * 1.15),
+            now + (prof.swellSec || 0.5)
+          );
+        } else if (this.voiceFamily === 'brass' && prof) {
+          // Brass lip-attack & horn bell opening
+          this.filter.frequency.cancelScheduledValues(now);
+          this.filter.frequency.setValueAtTime(Math.max(300, this.baseCutoff * 0.36), now);
+          this.filter.frequency.exponentialRampToValueAtTime(
+            Math.min(7600, this.baseCutoff * 1.65),
+            now + (prof.attackSec || 0.08) + 0.06
+          );
+          this.filter.frequency.setTargetAtTime(this.baseCutoff * 1.08, now + (prof.swellSec || 0.24), 0.22);
+        } else if (this.voiceFamily === 'organ' && prof) {
+          // Crisp organ key transient into steady drawbar foundation
+          this.filter.frequency.cancelScheduledValues(now);
+          this.filter.frequency.setValueAtTime(Math.min(7200, this.baseCutoff * 1.35), now);
+          this.filter.frequency.setTargetAtTime(this.baseCutoff * 1.05, now + 0.05, 0.14);
+        }
       }
 
       setVolume(volNorm) {
@@ -2250,8 +2630,9 @@
           if (!v) return;
           v.oscA.frequency.cancelScheduledValues(now);
           v.oscB.frequency.cancelScheduledValues(now);
-          v.oscA.frequency.setTargetAtTime(freq, now, trackTau);
-          v.oscB.frequency.setTargetAtTime(freq, now, trackTau);
+          v.oscC.frequency.cancelScheduledValues(now);
+          v.oscD.frequency.cancelScheduledValues(now);
+          this.setVoiceFrequencies(v, freq, trackTau);
         });
 
         const sweepCutoffBoost = 1 + Math.min(0.65, sweepIntensity * 0.55);
@@ -2269,28 +2650,43 @@
         if (!this.isReady || !this.ctx) return;
         const now = this.ctx.currentTime;
         const glideSec = Math.max(0.005, glideMs / 1000);
+        const prof = this.activeProfile;
+        const rA = prof ? prof.ratioA : 1.0;
+        const rB = prof ? prof.ratioB : 1.0;
+        const rC = prof ? prof.ratioC : 2.0;
+        const rD = prof ? prof.ratioD : 1.0;
 
         midiNotes.forEach((midi, idx) => {
           const freq = 440 * Math.pow(2, (midi - 69) / 12);
           const v = this.voices[idx];
           if (!v) return;
-          v.oscA.frequency.cancelScheduledValues(now);
-          v.oscB.frequency.cancelScheduledValues(now);
-          if (glideMs <= 5) {
-            v.oscA.frequency.setValueAtTime(freq, now);
-            v.oscB.frequency.setValueAtTime(freq, now);
-          } else {
-            v.oscA.frequency.exponentialRampToValueAtTime(freq, now + glideSec);
-            v.oscB.frequency.exponentialRampToValueAtTime(freq, now + glideSec);
-          }
+          v.lastFreq = freq;
+          [
+            [v.oscA, rA],
+            [v.oscB, rB],
+            [v.oscC, rC],
+            [v.oscD, rD]
+          ].forEach(([osc, ratio]) => {
+            osc.frequency.cancelScheduledValues(now);
+            const targetFreq = freq * ratio;
+            if (glideMs <= 5) {
+              osc.frequency.setValueAtTime(targetFreq, now);
+            } else {
+              osc.frequency.exponentialRampToValueAtTime(targetFreq, now + glideSec);
+            }
+          });
         });
 
         if (triggerEnvelope) {
-          const peakCutoff = Math.min(8500, this.baseCutoff * 1.48);
-          this.filter.frequency.cancelScheduledValues(now);
-          this.filter.frequency.setValueAtTime(this.baseCutoff * 0.85, now);
-          this.filter.frequency.linearRampToValueAtTime(peakCutoff, now + 0.045);
-          this.filter.frequency.setTargetAtTime(this.baseCutoff, now + 0.05, 0.28);
+          if (this.voiceFamily === 'strings' || this.voiceFamily === 'brass' || this.voiceFamily === 'organ') {
+            this.applyArticulationContour(true);
+          } else {
+            const peakCutoff = Math.min(8500, this.baseCutoff * 1.48);
+            this.filter.frequency.cancelScheduledValues(now);
+            this.filter.frequency.setValueAtTime(this.baseCutoff * 0.85, now);
+            this.filter.frequency.linearRampToValueAtTime(peakCutoff, now + 0.045);
+            this.filter.frequency.setTargetAtTime(this.baseCutoff, now + 0.05, 0.28);
+          }
         }
 
         const targetGain = 0.32 * this.volume;
@@ -3247,9 +3643,13 @@
     }
 
     function generateProgression() {
-      state.presetVibe = null;
-      if ($('preset-select')) {
-        $('preset-select').value = 'none';
+      const activePresetKey = $('preset-select') ? $('preset-select').value : 'none';
+      const activePreset = activePresetKey && activePresetKey !== 'none' ? PRESETS[activePresetKey] : null;
+
+      if (activePreset) {
+        state.presetVibe = activePreset.vibe || null;
+      } else {
+        state.presetVibe = null;
       }
 
       const keySel = $('gen-key') ? $('gen-key').value : 'random';
@@ -3259,14 +3659,14 @@
 
       const scaleKeys = Object.keys(SCALES);
       const scaleName = scaleSel === 'random'
-        ? scaleKeys[Math.floor(Math.random() * scaleKeys.length)]
+        ? (activePreset ? activePreset.scale : scaleKeys[Math.floor(Math.random() * scaleKeys.length)])
         : scaleSel;
 
       let chosenPc;
       let explicitPolicy = state.spellingMode;
 
       if (keySel === 'random') {
-        chosenPc = Math.floor(Math.random() * 12);
+        chosenPc = activePreset ? noteToPc(activePreset.key) : Math.floor(Math.random() * 12);
       } else {
         chosenPc = noteToPc(keySel);
         if (keySel.includes('/') && state.spellingMode === 'smart') {
@@ -3282,36 +3682,63 @@
         'sacred_chorale', 'vocal_chorale', 'cathedral_chorale', 'velvet_chorale',
         'neosoul_jazz', 'motown_rnb', 'synthwave', 'cinematic', 'indie_lofi', 'pop_anthem', 'dark_suspense'
       ];
+      const presetToStyleMap = {
+        eb_dorian_chorale: 'sacred_chorale',
+        jazz_classic: 'neosoul_jazz',
+        slash_bass_walk: 'neosoul_jazz',
+        extended_journey: 'neosoul_jazz',
+        epic_24_suite: 'cinematic',
+        held_cadence: 'neosoul_jazz',
+        neo_soul: 'neosoul_jazz',
+        synthwave_outrun: 'synthwave',
+        cinematic_sad: 'cinematic',
+        indie_lofi: 'indie_lofi',
+        dark_suspense: 'dark_suspense',
+        cadence_authentic_pac: 'sacred_chorale',
+        cadence_authentic_iac: 'vocal_chorale',
+        cadence_plagal: 'cathedral_chorale',
+        cadence_minor_plagal: 'cinematic',
+        cadence_half: 'velvet_chorale',
+        cadence_deceptive: 'neosoul_jazz',
+        cadence_phrygian_half: 'dark_suspense',
+        cadence_andalusian: 'dark_suspense',
+        cadence_backdoor: 'neosoul_jazz'
+      };
       const style = styleSel === 'random'
-        ? styleKeys[Math.floor(Math.random() * styleKeys.length)]
+        ? (activePreset && presetToStyleMap[activePresetKey] ? presetToStyleMap[activePresetKey] : styleKeys[Math.floor(Math.random() * styleKeys.length)])
         : styleSel;
 
       state.styleVibe = style;
       state.gradientSeed = Math.floor(Math.random() * 1000000000) + 1;
 
       if (!state.tempoPinned) {
-        const styleTempoRanges = {
-          sacred_chorale:    [60, 80],
-          vocal_chorale:     [66, 88],
-          cathedral_chorale: [54, 74],
-          velvet_chorale:    [62, 82],
-          neosoul_jazz:      [68, 96],
-          motown_rnb:        [92, 126],
-          synthwave:         [88, 126],
-          cinematic:         [58, 84],
-          indie_lofi:        [66, 88],
-          pop_anthem:        [94, 132],
-          dark_suspense:     [62, 98]
-        };
-        const [minBpm, maxBpm] = styleTempoRanges[style] || [64, 124];
-        state.bpm = Math.floor(minBpm + Math.random() * (maxBpm - minBpm + 1));
+        if (activePreset && activePreset.bpm) {
+          const jitter = Math.floor(Math.random() * 9) - 4;
+          state.bpm = Math.max(48, Math.min(152, activePreset.bpm + jitter));
+        } else {
+          const styleTempoRanges = {
+            sacred_chorale:    [60, 80],
+            vocal_chorale:     [66, 88],
+            cathedral_chorale: [54, 74],
+            velvet_chorale:    [62, 82],
+            neosoul_jazz:      [68, 96],
+            motown_rnb:        [92, 126],
+            synthwave:         [88, 126],
+            cinematic:         [58, 84],
+            indie_lofi:        [66, 88],
+            pop_anthem:        [94, 132],
+            dark_suspense:     [62, 98]
+          };
+          const [minBpm, maxBpm] = styleTempoRanges[style] || [64, 124];
+          state.bpm = Math.floor(minBpm + Math.random() * (maxBpm - minBpm + 1));
+        }
         if ($('slider-bpm')) $('slider-bpm').value = String(state.bpm);
         setText('val-bpm', state.bpm);
       }
 
       const randomBarChoices = [4, 6, 8, 12, 16, 20, 24];
       const targetBarCount = barsSel === 'random'
-        ? randomBarChoices[Math.floor(Math.random() * randomBarChoices.length)]
+        ? (activePreset ? activePreset.chords.length : randomBarChoices[Math.floor(Math.random() * randomBarChoices.length)])
         : Math.max(2, Math.min(MAX_BARS, Number(barsSel) || 8));
 
       state.key = keyRoot;
@@ -3319,6 +3746,82 @@
 
       const keyPc = noteToPc(keyRoot);
       const scale = SCALES[scaleName] || SCALES.major;
+
+      // When a preset or cadence is selected, MOSTLY follow its exact harmonic skeleton,
+      // transposed to the chosen key, with subtle tasteful color variations while preserving
+      // its characteristic cadence ending and slash-bass motion.
+      if (activePreset && activePreset.chords && activePreset.chords.length > 0) {
+        const presetRootPc = noteToPc(activePreset.key || 'C');
+        const transposeSemis = ((keyPc - presetRootPc) + 12) % 12;
+        const template = activePreset.chords;
+        const isMinorMode = ['minor', 'dorian', 'harmonic_minor'].includes(scaleName);
+        const generatedFromPreset = [];
+
+        for (let i = 0; i < targetBarCount; i++) {
+          const tpl = template[i % template.length];
+          const isFinalCadenceBar = i === targetBarCount - 1;
+          const isPenultimateCadenceBar = i === targetBarCount - 2;
+          const isCadenceAnchor = isFinalCadenceBar || isPenultimateCadenceBar;
+
+          const newRootPc = (noteToPc(tpl.root) + transposeSemis) % 12;
+          const newRoot = pcToNote(newRootPc, preferSharps);
+          let quality = tpl.quality;
+
+          // Adapt tonic triad/7th quality if user explicitly switched between major and minor family
+          if (scaleSel !== 'random' && newRootPc === keyPc) {
+            if (isMinorMode && quality === 'maj') quality = 'min';
+            else if (isMinorMode && (quality === 'maj7' || quality === 'maj9')) quality = 'm7';
+            else if (!isMinorMode && quality === 'min') quality = 'maj';
+            else if (!isMinorMode && (quality === 'm7' || quality === 'm9')) quality = 'maj7';
+          }
+
+          // Keep ~80% of bars faithful to the preset's exact chord quality, with light variation
+          // on non-cadential bars so repeated generations feel alive without losing the preset identity
+          if (!isCadenceAnchor && Math.random() < 0.22) {
+            const subtleExtensions = {
+              maj: ['maj', 'add9', 'maj7'],
+              min: ['min', 'm7'],
+              maj7: ['maj7', 'maj9', '6/9'],
+              m7: ['m7', 'm9'],
+              '7': ['7', '13', 'sus4']
+            };
+            const alts = subtleExtensions[quality];
+            if (alts) {
+              quality = alts[Math.floor(Math.random() * alts.length)];
+            }
+          }
+
+          const chordObj = {
+            root: newRoot,
+            quality,
+            beats: Number(tpl.beats || 4)
+          };
+
+          if (tpl.bass && tpl.bass !== 'root') {
+            const newBassPc = (noteToPc(tpl.bass) + transposeSemis) % 12;
+            const newBass = pcToNote(newBassPc, preferSharps);
+            if (noteToPc(newBass) !== newRootPc) {
+              chordObj.bass = newBass;
+            }
+          }
+
+          generatedFromPreset.push(chordObj);
+        }
+
+        state.chords = generatedFromPreset;
+        state.selectedBarIndex = 0;
+        state.currentBeat = 0;
+        state.playingBarIndex = 0;
+        if (canvasScrollContainer) canvasScrollContainer.scrollLeft = 0;
+
+        recomputeAll();
+        if (state.isPlaying) triggerBarPlayback(getChordSegmentAtBeat(0));
+        else auditionBar(0);
+
+        const presetTitle = $('preset-select')?.selectedOptions[0]?.text.split(' (')[0] || 'Preset';
+        showToast(`${presetTitle} in ${keyRoot} ${scale.label} @ ${state.bpm} BPM`);
+        return;
+      }
 
       const stylePatterns = {
         sacred_chorale:    [[0, 3, 4, 0], [0, 5, 3, 4], [3, 1, 4, 0], [0, 4, 5, 3]],

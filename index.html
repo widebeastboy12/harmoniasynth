@@ -311,6 +311,12 @@
           <button id="btn-remove-bar" type="button" title="Remove Selected Bar" class="px-2.5 py-1 rounded-lg glass-surface hover:opacity-90 text-rose-700 text-[11px] font-mono font-semibold transition">
             Remove
           </button>
+          <button id="btn-export-midi" type="button" title="Export 5-Voice Progression as Standard MIDI File (.mid)" class="px-2.5 py-1 rounded-lg glass-surface hover:opacity-90 text-[var(--ink)] border border-[var(--accent)]/40 text-[11px] font-mono font-bold transition flex items-center gap-1">
+            <svg class="w-3 h-3 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Export MIDI
+          </button>
         </div>
       </div>
 
@@ -3407,6 +3413,134 @@
 
     /**
      * ============================================================================
+     * 8B. STANDARD MIDI FILE (.MID) FORMAT 0 EXPORTER
+     * ============================================================================
+     */
+    function encodeMidiVarLen(value) {
+      let v = Math.max(0, Math.floor(value));
+      const bytes = [v & 0x7f];
+      v >>= 7;
+      while (v > 0) {
+        bytes.unshift((v & 0x7f) | 0x80);
+        v >>= 7;
+      }
+      return bytes;
+    }
+
+    function encodeAsciiBytes(str) {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        out.push(str.charCodeAt(i) & 0x7f);
+      }
+      return out;
+    }
+
+    function exportProgressionToMidi() {
+      if (!state.chords || state.chords.length === 0) {
+        showToast('No chords to export');
+        return;
+      }
+
+      const ticksPerBeat = 480;
+      const bpm = Math.max(30, Math.min(300, Math.round(state.bpm || 74)));
+      const microsecondsPerBeat = Math.round(60000000 / bpm);
+
+      const resolvedKey = resolveSensibleKeySpelling(noteToPc(state.key), state.scale, state.spellingMode);
+      const scaleLabel = SCALES[state.scale]?.label || state.scale;
+      const trackTitle = `Harmonia - ${resolvedKey.rootLabel} ${scaleLabel} (${bpm} BPM)`;
+
+      const trackBytes = [];
+
+      // Track Name Meta Event (0xFF 0x03)
+      const titleBytes = encodeAsciiBytes(trackTitle);
+      trackBytes.push(0x00, 0xff, 0x03, ...encodeMidiVarLen(titleBytes.length), ...titleBytes);
+
+      // Tempo Meta Event (0xFF 0x51 0x03 tt tt tt)
+      trackBytes.push(
+        0x00, 0xff, 0x51, 0x03,
+        (microsecondsPerBeat >> 16) & 0xff,
+        (microsecondsPerBeat >> 8) & 0xff,
+        microsecondsPerBeat & 0xff
+      );
+
+      // Time Signature Meta Event: 4/4 (0xFF 0x58 0x04 nn dd cc bb)
+      trackBytes.push(0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08);
+
+      // Program Change: Warm Pad (GM #89 -> 0x58) on Channel 0 & Acoustic Bass (GM #32 -> 0x20) on Channel 1
+      trackBytes.push(0x00, 0xc0, 0x58);
+      trackBytes.push(0x00, 0xc1, 0x20);
+
+      // Schedule all 5 voiced notes per chord bar
+      state.chords.forEach((chord, idx) => {
+        const durBeats = Math.max(0.25, Number(chord.beats || 4));
+        const durTicks = Math.max(1, Math.round(durBeats * ticksPerBeat));
+        const voices = state.voicedChords[idx] || [71, 67, 64, 60, 48];
+        const symbol = formatChordSymbol(chord);
+        const markerBytes = encodeAsciiBytes(symbol);
+
+        // Chord Symbol Marker Meta Event (0xFF 0x06) at chord start
+        trackBytes.push(0x00, 0xff, 0x06, ...encodeMidiVarLen(markerBytes.length), ...markerBytes);
+
+        // Note On for all 5 voices (delta = 0)
+        voices.forEach((midiNote, vIdx) => {
+          const noteNum = Math.max(0, Math.min(127, Math.round(midiNote)));
+          const channel = vIdx === 4 ? 1 : 0; // Separate channel for Bass voice
+          const velocity = vIdx === 4 ? 92 : 82;
+          trackBytes.push(0x00, 0x90 | channel, noteNum, velocity);
+        });
+
+        // Note Off for all 5 voices after durTicks
+        voices.forEach((midiNote, vIdx) => {
+          const noteNum = Math.max(0, Math.min(127, Math.round(midiNote)));
+          const channel = vIdx === 4 ? 1 : 0;
+          const deltaBytes = vIdx === 0 ? encodeMidiVarLen(durTicks) : [0x00];
+          trackBytes.push(...deltaBytes, 0x80 | channel, noteNum, 0x00);
+        });
+      });
+
+      // End of Track Meta Event (0xFF 0x2F 0x00)
+      trackBytes.push(0x00, 0xff, 0x2f, 0x00);
+
+      // Assemble Standard MIDI File Header Chunk ("MThd") + Track Chunk ("MTrk")
+      const trackLen = trackBytes.length;
+      const headerBytes = [
+        0x4d, 0x54, 0x68, 0x64, // "MThd"
+        0x00, 0x00, 0x00, 0x06, // Header length = 6
+        0x00, 0x00,             // Format 0 (single multi-channel track)
+        0x00, 0x01,             // 1 track
+        (ticksPerBeat >> 8) & 0xff,
+        ticksPerBeat & 0xff
+      ];
+
+      const trackHeaderBytes = [
+        0x4d, 0x54, 0x72, 0x6b, // "MTrk"
+        (trackLen >> 24) & 0xff,
+        (trackLen >> 16) & 0xff,
+        (trackLen >> 8) & 0xff,
+        trackLen & 0xff
+      ];
+
+      const midiFileBytes = new Uint8Array([...headerBytes, ...trackHeaderBytes, ...trackBytes]);
+      const blob = new Blob([midiFileBytes], { type: 'audio/midi' });
+      const url = URL.createObjectURL(blob);
+
+      const safeKey = resolvedKey.rootLabel.replace(/#/g, 'sharp').replace(/\//g, '-');
+      const safeScale = state.scale.replace(/[^a-z0-9_-]/gi, '_');
+      const fileName = `Harmonia_${safeKey}_${safeScale}_${state.chords.length}bars_${bpm}bpm.mid`;
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      showToast(`Exported ${fileName}`);
+    }
+
+    /**
+     * ============================================================================
      * 9. EVENT BINDINGS & INITIALIZATION
      * ============================================================================
      */
@@ -3769,6 +3903,10 @@
           state.selectedBarIndex = idx + 1;
           recomputeAll();
         });
+      }
+
+      if ($('btn-export-midi')) {
+        $('btn-export-midi').addEventListener('click', exportProgressionToMidi);
       }
 
       window.addEventListener('keydown', (e) => {

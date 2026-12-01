@@ -3680,7 +3680,6 @@
       targetCtx.restore();
 
       const sweepEval = evaluateVoiceSweepAtBeat(beatPos);
-      const activeVoicesMidi = state.voicedChords[currentSeg.index] || (segments[0] ? segments[0].voices : [71, 67, 64, 60, 48]);
       const placedBadges = [];
 
       for (let v = 0; v < 5; v++) {
@@ -3710,7 +3709,8 @@
         targetCtx.stroke();
         targetCtx.shadowBlur = 0;
 
-        const pitchLabel = `${midiToNoteName(activeVoicesMidi[v], preferSharps)}${dirArrow}`;
+        const liveMidi = Math.round(sweepEval.midis[v]);
+        const pitchLabel = `${midiToNoteName(liveMidi, preferSharps)}${dirArrow}`;
         targetCtx.save();
         targetCtx.font = '700 13px "Inter", sans-serif';
         targetCtx.textBaseline = 'middle';

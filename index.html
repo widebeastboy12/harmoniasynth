@@ -2470,6 +2470,28 @@
         }
       }
 
+      if (combinedChords.length >= 2) {
+        const finalIdx = combinedChords.length - 1;
+        const finalBeats = normalizeModBeats(combinedChords[finalIdx].beats);
+        const targetTonicQuality = scale.qualities?.[0] || 'maj7';
+        combinedChords[finalIdx] = {
+          root: resolvedTarget.rootLabel,
+          quality: targetTonicQuality,
+          beats: finalBeats
+        };
+
+        if (finalIdx >= 1) {
+          const penIdx = finalIdx - 1;
+          const domPc = (toPc + 7) % 12;
+          const penBeats = normalizeModBeats(combinedChords[penIdx].beats);
+          combinedChords[penIdx] = {
+            root: pcToNote(domPc, preferSharps),
+            quality: mode === 'chromatic' ? '7' : (scale.qualities?.[4] || '7'),
+            beats: penBeats
+          };
+        }
+      }
+
       if (mode === 'pivot' && combinedChords.length >= 2) {
         const pivotIdx = splitIndex;
         const pivotChord = combinedChords[pivotIdx];

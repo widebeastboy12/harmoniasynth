@@ -1705,6 +1705,8 @@
           prevUpper = initial;
           result.push([...initial, bassMidi]);
         } else {
+          const isFinalBar = idx === chords.length - 1;
+          const isPenultimateBar = idx === chords.length - 2;
           const perms = [
             [0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1],
             [1, 0, 2, 3], [1, 0, 3, 2], [1, 2, 0, 3], [1, 2, 3, 0], [1, 3, 0, 2], [1, 3, 2, 0],
@@ -1729,14 +1731,21 @@
                 if (((m % 12) + 12) % 12 === targetPc) {
                   const diff = Math.abs(m - prevNote);
                   let voiceCost = diff === 0
-                    ? -1.25
+                    ? -1.35
                     : diff === 1
-                      ? 0.55
+                      ? 0.50
                       : diff === 2
-                        ? 1.05
+                        ? 1.00
                         : diff <= 4
                           ? diff * 1.45
                           : diff * diff * 0.55;
+
+                  // Favor clean half-step / whole-step resolutions onto bar downbeats
+                  if (isFinalBar && diff <= 2) {
+                    voiceCost -= 1.4;
+                  } else if (isPenultimateBar && diff === 1) {
+                    voiceCost -= 0.75;
+                  }
 
                   if (bassDelta !== 0 && diff > 0 && Math.sign(m - prevNote) !== Math.sign(bassDelta)) {
                     voiceCost -= 0.75;
@@ -4432,142 +4441,410 @@
     function render1080pVideoFrame(targetCtx, beatPos, elapsedSec, totalDurationSec) {
       const W = 1920;
       const H = 1080;
-      const theme = getActiveBackgroundTheme();
       const resolvedKey = resolveSensibleKeySpelling(noteToPc(state.key), state.scale, state.spellingMode);
       const scaleLabel = SCALES[state.scale]?.label || state.scale;
       const currentSeg = getChordSegmentAtBeat(beatPos);
       const activeChord = currentSeg.chord || state.chords[0];
+      const preferSharps = resolvedKey.preferSharps;
+      const sweepEval = evaluateVoiceSweepAtBeat(beatPos);
+      const activeVoices = state.voicedChords[currentSeg.index] || state.voicedChords[0] || [71, 67, 64, 60, 48];
+
+      const videoTheme = {
+        isDark: false,
+        bgTop: '#FAF6EE',
+        bgMid: '#F5EFE3',
+        bgBottom: '#EFE8DA',
+        bloom1: 'rgba(214, 178, 122, 0.16)',
+        bloom2: 'rgba(130, 172, 176, 0.12)',
+        bloom3: 'rgba(204, 166, 118, 0.12)',
+        bloom1Pos: '20% 25%',
+        bloom2Pos: '82% 65%',
+        bloom3Pos: '50% 95%',
+        surface: 'rgba(255, 252, 245, 0.92)',
+        surfaceStrong: '#FCF9F2',
+        pill: 'rgba(235, 227, 212, 0.85)',
+        ink: '#2A2620',
+        muted: '#7B7367',
+        border: 'rgba(42, 38, 32, 0.12)',
+        accent: '#2D7D82',
+        accentSoft: 'rgba(45, 125, 130, 0.14)',
+        glow: 'rgba(214, 178, 122, 0.14)'
+      };
+
+      const prevTheme = getActiveBackgroundTheme;
+      const prevPalette = VOICE_PALETTE;
+      const videoPalette = [
+        { stroke: '#8C3B5A', glow: 'rgba(140, 59, 90, 0.28)', text: '#7A2E4B' },
+        { stroke: '#C9821E', glow: 'rgba(201, 130, 30, 0.28)', text: '#A86810' },
+        { stroke: '#277A74', glow: 'rgba(39, 122, 116, 0.28)', text: '#1C5E59' },
+        { stroke: '#2F68A8', glow: 'rgba(47, 104, 168, 0.28)', text: '#214E82' },
+        { stroke: '#283655', glow: 'rgba(40, 54, 85, 0.28)', text: '#1F2A44' }
+      ];
 
       targetCtx.clearRect(0, 0, W, H);
-      const bgGrad = targetCtx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, theme.bgTop);
-      bgGrad.addColorStop(0.55, theme.bgMid || theme.bgTop);
-      bgGrad.addColorStop(1, theme.bgBottom);
+      const bgGrad = targetCtx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, videoTheme.bgTop);
+      bgGrad.addColorStop(0.55, videoTheme.bgMid);
+      bgGrad.addColorStop(1, videoTheme.bgBottom);
       targetCtx.fillStyle = bgGrad;
       targetCtx.fillRect(0, 0, W, H);
 
-      targetCtx.fillStyle = theme.surfaceStrong;
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 1.5;
-      targetCtx.beginPath();
-      targetCtx.roundRect(48, 32, W - 96, 104, 20);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.textAlign = 'left';
+      // Top Header matching the reference video (KEY on left, large CHORD in center, TEMPO on right)
       targetCtx.textBaseline = 'top';
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 13px "JetBrains Mono", monospace';
-      targetCtx.fillText('KEY & SCALE', 74, 48);
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '600 18px "Inter", sans-serif';
+      targetCtx.fillText('KEY', 120, 58);
 
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '800 30px "Inter", sans-serif';
-      targetCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel}`, 74, 68);
+      targetCtx.fillStyle = videoTheme.ink;
+      targetCtx.font = '600 34px "Inter", sans-serif';
+      targetCtx.fillText(
+        state.modulationLabel ? state.modulationLabel : `${resolvedKey.rootLabel} ${scaleLabel.toLowerCase()}`,
+        120,
+        84
+      );
+
+      const rootDisp = formatNoteName(activeChord.root, preferSharps);
+      const suffix = CHORD_DEFS[activeChord.quality]?.suffix || '';
+      const slashBass = getEffectiveBassNote(activeChord);
+      const activeChordText = slashBass ? `${rootDisp}${suffix}/${slashBass}` : `${rootDisp}${suffix}`;
 
       targetCtx.textAlign = 'center';
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '900 44px "Inter", sans-serif';
-      targetCtx.fillText(formatChordSymbol(activeChord), W / 2, 42);
+      targetCtx.fillStyle = videoTheme.ink;
+      targetCtx.font = '500 84px "Inter", sans-serif';
+      targetCtx.fillText(activeChordText, W / 2, 34);
 
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.font = '700 16px "JetBrains Mono", monospace';
-      targetCtx.fillText(`${getRomanNumeral(activeChord)}  \u2022  ${getChordColorAndTensionLabel(activeChord)}`, W / 2, 96);
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '500 26px "JetBrains Mono", monospace';
+      targetCtx.fillText('@harmoniastudio', W / 2, 134);
 
       targetCtx.textAlign = 'right';
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 13px "JetBrains Mono", monospace';
-      targetCtx.fillText('TEMPO & PROGRESS', W - 74, 48);
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '600 18px "Inter", sans-serif';
+      targetCtx.fillText('TEMPO', W - 120, 58);
 
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '800 28px "Inter", sans-serif';
-      targetCtx.fillText(`${state.bpm} BPM  \u2022  Bar ${currentSeg.index + 1}/${state.chords.length}`, W - 74, 68);
+      targetCtx.fillStyle = videoTheme.ink;
+      targetCtx.font = '600 34px "Inter", sans-serif';
+      targetCtx.fillText(`${state.bpm} BPM`, W - 120, 84);
 
-      const ribbonX = 48;
-      const ribbonY = 156;
-      const ribbonW = W - 96;
-      const ribbonH = 590;
+      // Centered scrolling voice-leading lane with playhead at ~44% width
+      const ribbonX = 120;
+      const ribbonY = 185;
+      const ribbonW = W - 240;
+      const ribbonH = 560;
 
       targetCtx.save();
       targetCtx.beginPath();
-      targetCtx.roundRect(ribbonX, ribbonY, ribbonW, ribbonH, 24);
+      targetCtx.rect(ribbonX, ribbonY, ribbonW, ribbonH);
       targetCtx.clip();
 
       const totalBeats = Math.max(1, getTotalBeats());
-      const viewportBeats = Math.min(totalBeats, 16);
-      const pxPerBeat = ribbonW / Math.max(4, viewportBeats);
+      // Show a clean zoomed-in window (~5.5 beats) so only nearby chords appear at once
+      const windowBeats = Math.min(totalBeats, 5.5);
+      const pxPerBeat = ribbonW / Math.max(3.5, windowBeats);
       const fullTrackW = Math.max(ribbonW, totalBeats * pxPerBeat);
 
-      const playheadScreenX = ribbonX + ribbonW * 0.34;
+      const playheadScreenX = ribbonX + ribbonW * 0.44;
       const playheadTrackX = (beatPos / totalBeats) * fullTrackW;
       const scrollOffset = fullTrackW <= ribbonW
         ? 0
         : Math.max(0, Math.min(fullTrackW - ribbonW, playheadTrackX - (playheadScreenX - ribbonX)));
 
       targetCtx.translate(ribbonX - scrollOffset, ribbonY);
-      renderCanvasToContext(targetCtx, fullTrackW, ribbonH, {
-        padX: 32,
-        topPad: 66,
-        bottomPad: 46,
-        beatPos
+
+      // Draw subtle horizontal voice lanes & bar markers
+      const topPad = 85;
+      const bottomPad = 65;
+      let beatCursor = 0;
+      const segments = [];
+
+      state.chords.forEach((chord, idx) => {
+        const dur = Number(chord.beats || 4);
+        const startX = (beatCursor / totalBeats) * fullTrackW;
+        const segW = (dur / totalBeats) * fullTrackW;
+        segments.push({
+          idx,
+          chord,
+          dur,
+          voices: state.voicedChords[idx] || [71, 67, 64, 60, 48],
+          startX,
+          endX: startX + segW,
+          segW
+        });
+
+        targetCtx.strokeStyle = idx === currentSeg.index ? 'rgba(42, 38, 32, 0.34)' : 'rgba(42, 38, 32, 0.14)';
+        targetCtx.lineWidth = idx === currentSeg.index ? 2 : 1.25;
+        targetCtx.beginPath();
+        targetCtx.moveTo(startX, 24);
+        targetCtx.lineTo(startX, ribbonH - 18);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = idx === currentSeg.index ? videoTheme.ink : videoTheme.muted;
+        targetCtx.font = idx === currentSeg.index ? '600 22px "Inter", sans-serif' : '500 20px "Inter", sans-serif';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'bottom';
+        targetCtx.fillText(formatChordSymbol(chord), startX + 10, 44);
+
+        beatCursor += dur;
       });
+
+      const localPlayheadX = (beatPos / totalBeats) * fullTrackW;
+      const glideBeats = Math.max(0.35, (state.glideMs / 1000) * (state.bpm / 60));
+      const rampWidthPx = Math.max(24, (glideBeats / totalBeats) * fullTrackW);
+
+      function drawSmoothSCurve(context, x0, y0, x1, y1, steps = 24) {
+        for (let step = 1; step <= steps; step++) {
+          const u = step / steps;
+          const shaped = 0.5 - 0.5 * Math.cos(Math.PI * u);
+          context.lineTo(x0 + u * (x1 - x0), y0 + shaped * (y1 - y0));
+        }
+      }
+
+      const nodePositions = [];
+
+      for (let v = 0; v < 5; v++) {
+        const pal = videoPalette[v];
+        targetCtx.beginPath();
+
+        let currentNodeY = midiToY(segments[0].voices[v], ribbonH, topPad, bottomPad);
+
+        for (let s = 0; s < segments.length; s++) {
+          const seg = segments[s];
+          const prevSeg = s > 0 ? segments[s - 1] : null;
+          const yCurr = midiToY(seg.voices[v], ribbonH, topPad, bottomPad);
+
+          if (s === 0) {
+            targetCtx.moveTo(seg.startX, yCurr);
+            targetCtx.lineTo(seg.endX, yCurr);
+          } else {
+            const yPrev = midiToY(prevSeg.voices[v], ribbonH, topPad, bottomPad);
+            const halfRamp = Math.min(rampWidthPx * 0.5, seg.segW * 0.36, prevSeg.segW * 0.36);
+            const rampStart = seg.startX - halfRamp;
+            const rampEnd = seg.startX + halfRamp;
+
+            targetCtx.lineTo(rampStart, yPrev);
+            drawSmoothSCurve(targetCtx, rampStart, yPrev, rampEnd, yCurr, 24);
+            targetCtx.lineTo(seg.endX, yCurr);
+          }
+
+          if (localPlayheadX >= seg.startX && localPlayheadX <= seg.endX) {
+            const halfRamp = s === 0 ? 0 : Math.min(rampWidthPx * 0.5, seg.segW * 0.36, segments[s - 1].segW * 0.36);
+            const yPrev = s === 0 ? yCurr : midiToY(segments[s - 1].voices[v], ribbonH, topPad, bottomPad);
+            const rampStart = seg.startX - halfRamp;
+            const rampEnd = seg.startX + halfRamp;
+            if (s > 0 && localPlayheadX >= rampStart && localPlayheadX <= rampEnd && halfRamp > 0.5) {
+              const u = (localPlayheadX - rampStart) / (rampEnd - rampStart);
+              const shaped = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, u)));
+              currentNodeY = yPrev + shaped * (yCurr - yPrev);
+            } else {
+              currentNodeY = yCurr;
+            }
+          }
+        }
+
+        const lastSeg = segments[segments.length - 1];
+        targetCtx.lineTo(fullTrackW, midiToY(lastSeg.voices[v], ribbonH, topPad, bottomPad));
+
+        // Subtle muted line ahead of playhead
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(localPlayheadX, 0, Math.max(0, fullTrackW - localPlayheadX), ribbonH);
+        targetCtx.clip();
+        targetCtx.strokeStyle = pal.stroke;
+        targetCtx.globalAlpha = 0.28;
+        targetCtx.lineWidth = v === 4 ? 4.5 : 4;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        // Re-stroke path cleanly
+        targetCtx.beginPath();
+        for (let s = 0; s < segments.length; s++) {
+          const seg = segments[s];
+          const prevSeg = s > 0 ? segments[s - 1] : null;
+          const yCurr = midiToY(seg.voices[v], ribbonH, topPad, bottomPad);
+          if (s === 0) {
+            targetCtx.moveTo(seg.startX, yCurr);
+            targetCtx.lineTo(seg.endX, yCurr);
+          } else {
+            const yPrev = midiToY(prevSeg.voices[v], ribbonH, topPad, bottomPad);
+            const halfRamp = Math.min(rampWidthPx * 0.5, seg.segW * 0.36, prevSeg.segW * 0.36);
+            targetCtx.lineTo(seg.startX - halfRamp, yPrev);
+            drawSmoothSCurve(targetCtx, seg.startX - halfRamp, yPrev, seg.startX + halfRamp, yCurr, 24);
+            targetCtx.lineTo(seg.endX, yCurr);
+          }
+        }
+        targetCtx.lineTo(fullTrackW, midiToY(lastSeg.voices[v], ribbonH, topPad, bottomPad));
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        // Crisp glowing trail behind playhead
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(0, 0, Math.max(0, localPlayheadX), ribbonH);
+        targetCtx.clip();
+        targetCtx.strokeStyle = pal.stroke;
+        targetCtx.globalAlpha = 0.96;
+        targetCtx.lineWidth = v === 4 ? 5.5 : 4.8;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.shadowColor = pal.glow;
+        targetCtx.shadowBlur = 12;
+        targetCtx.beginPath();
+        for (let s = 0; s < segments.length; s++) {
+          const seg = segments[s];
+          const prevSeg = s > 0 ? segments[s - 1] : null;
+          const yCurr = midiToY(seg.voices[v], ribbonH, topPad, bottomPad);
+          if (s === 0) {
+            targetCtx.moveTo(seg.startX, yCurr);
+            targetCtx.lineTo(seg.endX, yCurr);
+          } else {
+            const yPrev = midiToY(prevSeg.voices[v], ribbonH, topPad, bottomPad);
+            const halfRamp = Math.min(rampWidthPx * 0.5, seg.segW * 0.36, prevSeg.segW * 0.36);
+            targetCtx.lineTo(seg.startX - halfRamp, yPrev);
+            drawSmoothSCurve(targetCtx, seg.startX - halfRamp, yPrev, seg.startX + halfRamp, yCurr, 24);
+            targetCtx.lineTo(seg.endX, yCurr);
+          }
+        }
+        targetCtx.lineTo(fullTrackW, midiToY(lastSeg.voices[v], ribbonH, topPad, bottomPad));
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        nodePositions.push({ v, y: currentNodeY, pal });
+      }
+
+      // Vertical playhead line
+      targetCtx.strokeStyle = 'rgba(42, 38, 32, 0.36)';
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(localPlayheadX, 24);
+      targetCtx.lineTo(localPlayheadX, ribbonH - 18);
+      targetCtx.stroke();
+
+      // Glowing voice dots & pitch labels at playhead
+      nodePositions.forEach(({ v, y, pal }) => {
+        const halo = targetCtx.createRadialGradient(localPlayheadX, y, 2, localPlayheadX, y, 24);
+        halo.addColorStop(0, pal.glow);
+        halo.addColorStop(1, 'rgba(250, 246, 238, 0)');
+        targetCtx.fillStyle = halo;
+        targetCtx.beginPath();
+        targetCtx.arc(localPlayheadX, y, 24, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.beginPath();
+        targetCtx.arc(localPlayheadX, y, 7.5, 0, Math.PI * 2);
+        targetCtx.fillStyle = pal.stroke;
+        targetCtx.fill();
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeStyle = '#FCF9F2';
+        targetCtx.stroke();
+
+        const noteLabel = midiToNoteName(Math.round(sweepEval.midis[v] ?? activeVoices[v]), preferSharps);
+        targetCtx.font = '600 22px "Inter", sans-serif';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillStyle = pal.text;
+        targetCtx.fillText(noteLabel, localPlayheadX + 18, y);
+      });
+
       targetCtx.restore();
 
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 1.5;
+      // Bottom Guitar Chord Card + Studio Credit matching the reference video
+      const fingering = getGuitarFingeringForChord(activeChord);
+      const cardX = W / 2 - 210;
+      const cardY = 768;
+      const cardW = 240;
+      const cardH = 265;
+
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'top';
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '700 16px "Inter", sans-serif';
+      targetCtx.fillText('GUITAR', cardX + cardW / 2, cardY);
+
+      const gLeft = cardX + 42;
+      const gTop = cardY + 46;
+      const gW = cardW - 84;
+      const gH = 148;
+      const strGap = gW / 5;
+      const fretGap = gH / 4;
+
+      targetCtx.strokeStyle = videoTheme.ink;
+      targetCtx.lineWidth = 3.5;
       targetCtx.beginPath();
-      targetCtx.roundRect(ribbonX, ribbonY, ribbonW, ribbonH, 24);
+      targetCtx.moveTo(gLeft, gTop);
+      targetCtx.lineTo(gLeft + gW, gTop);
       targetCtx.stroke();
 
-      const chartAreaX = 48;
-      const chartAreaY = 766;
-      const chartAreaW = W - 96;
-      const chartAreaH = 224;
-
-      targetCtx.fillStyle = theme.surface;
-      targetCtx.strokeStyle = theme.border;
+      targetCtx.strokeStyle = 'rgba(42, 38, 32, 0.24)';
       targetCtx.lineWidth = 1.5;
-      targetCtx.beginPath();
-      targetCtx.roundRect(chartAreaX, chartAreaY, chartAreaW, chartAreaH, 22);
-      targetCtx.fill();
-      targetCtx.stroke();
+      for (let fr = 1; fr <= 4; fr++) {
+        const fy = gTop + fr * fretGap;
+        targetCtx.beginPath();
+        targetCtx.moveTo(gLeft, fy);
+        targetCtx.lineTo(gLeft + gW, fy);
+        targetCtx.stroke();
+      }
+
+      for (let s = 0; s < 6; s++) {
+        const sx = gLeft + s * strGap;
+        targetCtx.strokeStyle = 'rgba(42, 38, 32, 0.35)';
+        targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath();
+        targetCtx.moveTo(sx, gTop);
+        targetCtx.lineTo(sx, gTop + gH);
+        targetCtx.stroke();
+
+        const fretVal = fingering.frets[s];
+        if (fretVal === -1) {
+          targetCtx.strokeStyle = videoTheme.ink;
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx - 5, gTop - 16);
+          targetCtx.lineTo(sx + 5, gTop - 6);
+          targetCtx.moveTo(sx + 5, gTop - 16);
+          targetCtx.lineTo(sx - 5, gTop - 6);
+          targetCtx.stroke();
+        } else if (fretVal === 0) {
+          targetCtx.strokeStyle = videoTheme.ink;
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, gTop - 11, 5, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          const dispFret = Math.max(1, Math.min(4, fretVal - (fingering.baseFret - 1)));
+          const dotY = gTop + (dispFret - 0.5) * fretGap;
+          targetCtx.fillStyle = '#283655';
+          targetCtx.beginPath();
+          targetCtx.arc(sx, dotY, 8.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      targetCtx.fillStyle = videoTheme.ink;
+      targetCtx.font = '600 20px "JetBrains Mono", monospace';
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'top';
+      const chordPitchNames = activeVoices
+        .slice()
+        .reverse()
+        .slice(0, 4)
+        .map(m => formatNoteName(midiToNoteName(Math.round(m), preferSharps), preferSharps));
+      targetCtx.fillText(chordPitchNames.join('   '), cardX + cardW / 2, gTop + gH + 14);
 
       targetCtx.textAlign = 'left';
-      targetCtx.textBaseline = 'top';
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 12px "JetBrains Mono", monospace';
-      targetCtx.fillText('GUITAR CHORD CHARTS', chartAreaX + 20, chartAreaY + 12);
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '500 22px "Inter", sans-serif';
+      targetCtx.fillText('Made with', cardX + cardW + 34, cardY + 58);
+      targetCtx.fillStyle = videoTheme.ink;
+      targetCtx.font = '700 32px "Inter", sans-serif';
+      targetCtx.fillText('Harmonia Glide', cardX + cardW + 34, cardY + 88);
+      targetCtx.fillStyle = videoTheme.muted;
+      targetCtx.font = '500 22px "Inter", sans-serif';
+      targetCtx.fillText('Voice-Leading Synth', cardX + cardW + 34, cardY + 128);
 
-      const maxCards = 8;
-      const startCardIdx = Math.max(
-        0,
-        Math.min(Math.max(0, state.chords.length - maxCards), currentSeg.index - 2)
-      );
-      const visibleChords = state.chords.slice(startCardIdx, startCardIdx + maxCards);
-      const cardGap = 14;
-      const cardW = (chartAreaW - 40 - cardGap * (maxCards - 1)) / maxCards;
-      const cardH = chartAreaH - 48;
-
-      visibleChords.forEach((ch, i) => {
-        const absIdx = startCardIdx + i;
-        const cx = chartAreaX + 20 + i * (cardW + cardGap);
-        const cy = chartAreaY + 32;
-        drawGuitarChordChartCard(targetCtx, cx, cy, cardW, cardH, ch, absIdx === currentSeg.index, theme);
-      });
-
-      const pctDone = Math.max(0, Math.min(1, elapsedSec / Math.max(0.1, totalDurationSec)));
-      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-      targetCtx.fillRect(48, 1004, W - 96, 8);
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.fillRect(48, 1004, (W - 96) * pctDone, 8);
-
-      targetCtx.save();
-      targetCtx.globalAlpha = 0.72;
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '700 15px "JetBrains Mono", monospace';
-      targetCtx.textAlign = 'right';
-      targetCtx.textBaseline = 'bottom';
-      targetCtx.fillText('HARMONIA STUDIO \u2022 1080P60', W - 54, H - 24);
-      targetCtx.restore();
+      void prevTheme;
+      void prevPalette;
+      void elapsedSec;
+      void totalDurationSec;
     }
 
     async function export1080pScrollingVideo() {

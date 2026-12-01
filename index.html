@@ -1762,6 +1762,60 @@
       return 'warm_nostalgic';
     }
 
+    const CHORD_SIGNATURE_COLORS = {
+      '0|maj':  { hue: 0,   sat: 76, light: 54 }, // C major -> steady crimson red
+      '0|maj7': { hue: 0,   sat: 74, light: 56 }, // Cmaj7 -> steady crimson red
+      '0|maj9': { hue: 0,   sat: 76, light: 58 },
+      '0|6/9':  { hue: 0,   sat: 72, light: 56 },
+      '0|add9': { hue: 0,   sat: 75, light: 55 },
+      '0|min':  { hue: 0,   sat: 72, light: 48 }, // Cm -> consistent red gradient family
+      '0|m7':   { hue: 0,   sat: 70, light: 50 },
+      '0|m9':   { hue: 0,   sat: 70, light: 52 },
+      '0|7':    { hue: 4,   sat: 78, light: 54 },
+      '2|min':  { hue: 210, sat: 72, light: 52 },
+      '2|m7':   { hue: 210, sat: 74, light: 54 },
+      '2|m9':   { hue: 210, sat: 74, light: 56 },
+      '2|maj':  { hue: 210, sat: 76, light: 54 },
+      '2|maj7': { hue: 210, sat: 74, light: 55 },
+      '4|min':  { hue: 152, sat: 68, light: 48 },
+      '4|m7':   { hue: 152, sat: 70, light: 50 },
+      '4|m9':   { hue: 152, sat: 70, light: 52 },
+      '5|maj':  { hue: 36,  sat: 80, light: 54 },
+      '5|maj7': { hue: 36,  sat: 82, light: 56 },
+      '5|maj9': { hue: 36,  sat: 82, light: 57 },
+      '5|min':  { hue: 36,  sat: 74, light: 48 },
+      '5|m7':   { hue: 36,  sat: 74, light: 50 },
+      '5|m9':   { hue: 36,  sat: 74, light: 52 },
+      '7|7':    { hue: 268, sat: 72, light: 56 },
+      '7|13':   { hue: 268, sat: 74, light: 58 },
+      '7|maj':  { hue: 268, sat: 70, light: 54 },
+      '7|maj7': { hue: 268, sat: 70, light: 56 },
+      '7|sus4': { hue: 268, sat: 72, light: 55 },
+      '9|min':  { hue: 320, sat: 70, light: 50 },
+      '9|m7':   { hue: 320, sat: 72, light: 52 },
+      '9|m9':   { hue: 320, sat: 72, light: 54 },
+      '9|maj':  { hue: 320, sat: 74, light: 54 },
+      '9|maj7': { hue: 320, sat: 74, light: 56 }
+    };
+
+    function getConsistentChordColor(chord) {
+      const rootPc = noteToPc(chord?.root || 'C');
+      const q = chord?.quality || 'maj7';
+      const sigKey = `${rootPc}|${q}`;
+      if (CHORD_SIGNATURE_COLORS[sigKey]) {
+        return CHORD_SIGNATURE_COLORS[sigKey];
+      }
+
+      const baseHue = ((rootPc * 30) % 360 + 360) % 360;
+      const isMinor = q.startsWith('m') && !q.startsWith('maj');
+      const isDim = q === 'dim7' || q === 'm7b5';
+      return {
+        hue: baseHue,
+        sat: isDim ? 78 : isMinor ? 68 : 75,
+        light: isDim ? 46 : isMinor ? 50 : 55
+      };
+    }
+
     function computeProgressionGradientVariation(seed = state.gradientSeed) {
       const keyPc = noteToPc(state.key);
       const scaleKeys = Object.keys(SCALES);
@@ -1841,31 +1895,26 @@
     }
 
     function getChordColorShift(chord, segIndex = 0, beatPos = state.currentBeat) {
-      const rootPc = noteToPc(chord?.root || 'C');
-      const q = chord?.quality || 'maj7';
-      const qualityHueOffset = {
-        maj7: 14, maj9: 28, '6/9': 22, add9: 18, maj: 8,
-        m7: -24, m9: -34, m11: -42, min: -18, 'm(maj7)': -52,
-        '7': 44, '13': 56, '7#11': 68, '7b13': -68, '7#9': 76, '7b9': -78, '7alt': -86, aug7: 84,
-        m7b5: -62, dim7: -94, sus2: 36, sus4: 48, root: 0
-      }[q] ?? (rootPc * 11);
+      const chordCol = getConsistentChordColor(chord);
+      const baseHue = chordCol.hue;
+      // Keep blooms in the same hue family as the chord so the background reads as a unified gradient
+      const secondaryHue = (baseHue + 8) % 360;
+      const tertiaryHue = (baseHue + 354) % 360;
 
-      const baseHue = ((rootPc * 31 + qualityHueOffset + (state.gradientSeed % 360)) % 360 + 360) % 360;
-      const secondaryHue = (baseHue + 52) % 360;
-      const tertiaryHue = (baseHue + 168) % 360;
-
-      const b1x = 22;
-      const b1y = 20;
-      const b2x = 76;
-      const b2y = 68;
+      const b1x = 20;
+      const b1y = 22;
+      const b2x = 78;
+      const b2y = 70;
 
       return {
         baseHue,
         secondaryHue,
         tertiaryHue,
-        bloom1: `hsla(${baseHue}, 78%, 58%, 0.34)`,
-        bloom2: `hsla(${secondaryHue}, 74%, 56%, 0.28)`,
-        bloom3: `hsla(${tertiaryHue}, 70%, 52%, 0.24)`,
+        sat: chordCol.sat,
+        light: chordCol.light,
+        bloom1: `hsla(${baseHue}, ${chordCol.sat}%, ${chordCol.light}%, 0.36)`,
+        bloom2: `hsla(${secondaryHue}, ${Math.max(55, chordCol.sat - 6)}%, ${Math.max(36, chordCol.light - 8)}%, 0.28)`,
+        bloom3: `hsla(${tertiaryHue}, ${Math.max(52, chordCol.sat - 10)}%, ${Math.max(26, chordCol.light - 18)}%, 0.24)`,
         bloom1Pos: `${b1x}% ${b1y}%`,
         bloom2Pos: `${b2x}% ${b2y}%`
       };
@@ -2563,6 +2612,10 @@
 
       syncPresetVibeDisplay();
       updateVoicePaletteFromProgression();
+    }
+
+    function chordColSatOrDefault(chordShift) {
+      return chordShift && typeof chordShift.sat === 'number' ? chordShift.sat : 74;
     }
 
     /**
@@ -3300,21 +3353,45 @@
       const padX = opts.padX ?? 24;
       const topPad = opts.topPad ?? 56;
       const bottomPad = opts.bottomPad ?? 40;
+      const beatPos = opts.beatPos ?? state.currentBeat;
       const trackW = Math.max(40, W - padX * 2);
       const theme = getActiveBackgroundTheme();
       const gScale = state.gradientIntensity;
+      const totalBeats = Math.max(1, getTotalBeats());
+
+      const segments = [];
+      let segBeatCursor = 0;
+      state.chords.forEach((chord, idx) => {
+        const dur = Number(chord.beats || 4);
+        const startX = padX + (segBeatCursor / totalBeats) * trackW;
+        const segW = (dur / totalBeats) * trackW;
+        const endX = startX + segW;
+        segments.push({
+          idx,
+          chord,
+          dur,
+          startBeat: segBeatCursor,
+          endBeat: segBeatCursor + dur,
+          voices: state.voicedChords[idx] || [71, 67, 64, 60, 48],
+          startX,
+          endX,
+          segW
+        });
+        segBeatCursor += dur;
+      });
+
+      const currentSeg = segments.find((s) => beatPos >= s.startBeat && beatPos < s.endBeat)
+        || segments[segments.length - 1]
+        || { index: 0, chord: state.chords[0], startBeat: 0, duration: 4 };
+      const dynamicVoices = VOICE_PALETTE;
       const preferSharps = shouldUseSharps();
-      const beatPos = opts.beatPos ?? state.currentBeat;
-      const currentSeg = getChordSegmentAtBeat(beatPos);
-      const chordShift = getChordColorShift(currentSeg.chord, currentSeg.index, beatPos);
-      const dynamicVoices = getPaletteForProgression();
 
-      targetCtx.clearRect(0, 0, W, H);
-
-      const bgGrad = targetCtx.createLinearGradient(0, 0, W * 0.82, H);
-      bgGrad.addColorStop(0, `hsl(${chordShift.baseHue}, 30%, 13%)`);
-      bgGrad.addColorStop(0.55, `hsl(${chordShift.secondaryHue}, 28%, 10%)`);
+      const bgGrad = targetCtx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, theme.bgTop);
+      bgGrad.addColorStop(0.55, theme.bgMid || theme.bgTop);
       bgGrad.addColorStop(1, theme.bgBottom);
+      targetCtx.fillStyle = theme.bgBottom;
+      targetCtx.fillRect(0, 0, W, H);
       targetCtx.fillStyle = bgGrad;
       targetCtx.fillRect(0, 0, W, H);
 
@@ -3329,9 +3406,9 @@
         ];
       }
 
-      const [g1x, g1y] = parsePosPct(chordShift.bloom1Pos || theme.bloom1Pos, 0.24, 0.26);
+      const [g1x, g1y] = parsePosPct(theme.bloom1Pos, 0.24, 0.26);
       const glowA = targetCtx.createRadialGradient(g1x, g1y, 10, g1x, g1y, Math.max(W, H) * 0.72);
-      glowA.addColorStop(0, chordShift.bloom1 || theme.bloom1 || theme.glow);
+      glowA.addColorStop(0, theme.bloom1 || theme.glow);
       glowA.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
       targetCtx.globalAlpha = Math.min(1.5, 0.92 * gScale);
@@ -3339,9 +3416,9 @@
       targetCtx.fillRect(0, 0, W, H);
       targetCtx.restore();
 
-      const [g2x, g2y] = parsePosPct(chordShift.bloom2Pos || theme.bloom2Pos, 0.80, 0.72);
+      const [g2x, g2y] = parsePosPct(theme.bloom2Pos, 0.80, 0.72);
       const glowB = targetCtx.createRadialGradient(g2x, g2y, 10, g2x, g2y, Math.max(W, H) * 0.68);
-      glowB.addColorStop(0, chordShift.bloom2 || theme.bloom2 || theme.accentSoft);
+      glowB.addColorStop(0, theme.bloom2 || theme.accentSoft);
       glowB.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
       targetCtx.globalAlpha = Math.min(1.5, 0.85 * gScale);
@@ -3351,7 +3428,7 @@
 
       const [g3x, g3y] = parsePosPct(theme.bloom3Pos, 0.50, 0.96);
       const glowC = targetCtx.createRadialGradient(g3x, g3y, 8, g3x, g3y, Math.max(W, H) * 0.72);
-      glowC.addColorStop(0, chordShift.bloom3 || theme.bloom3 || theme.glow);
+      glowC.addColorStop(0, theme.bloom3 || theme.glow);
       glowC.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
       targetCtx.globalAlpha = Math.min(1.5, 0.78 * gScale);
@@ -3376,38 +3453,15 @@
         targetCtx.stroke();
       }
 
-      const totalBeats = Math.max(1, getTotalBeats());
-      let beatCursor = 0;
-      const segments = [];
-
-      state.chords.forEach((chord, idx) => {
-        const dur = Number(chord.beats || 4);
-        const startX = padX + (beatCursor / totalBeats) * trackW;
-        const segW = (dur / totalBeats) * trackW;
-        const endX = startX + segW;
+      segments.forEach((seg) => {
+        const { idx, chord, dur, startX, segW } = seg;
         const isActive = idx === currentSeg.index;
         const isSelected = idx === state.selectedBarIndex;
-
-        segments.push({
-          idx,
-          chord,
-          dur,
-          voices: state.voicedChords[idx] || [71, 67, 64, 60, 48],
-          startX,
-          endX,
-          segW
-        });
 
         if (isSelected) {
           targetCtx.fillStyle = theme.isDark ? 'rgba(238, 242, 250, 0.035)' : 'rgba(31, 36, 43, 0.025)';
           targetCtx.fillRect(startX, 10, segW, H - 24);
         }
-
-        const barShift = getChordColorShift(chord, idx, beatCursor + dur * 0.5);
-        targetCtx.save();
-        targetCtx.fillStyle = `hsla(${barShift.baseHue}, 72%, 56%, ${isActive ? 0.14 : 0.065})`;
-        targetCtx.fillRect(startX, 10, segW, H - 22);
-        targetCtx.restore();
 
         const wholeBeats = Math.floor(dur);
         for (let b = 1; b < wholeBeats; b++) {
@@ -3445,8 +3499,6 @@
             ? `#${idx + 1} \u2022 ${formatBeats(dur)}b`
             : `#${idx + 1}`;
         targetCtx.fillText(subMeta, startX + 8, 31);
-
-        beatCursor += dur;
       });
 
       const finalX = padX + trackW;

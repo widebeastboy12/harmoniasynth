@@ -45,7 +45,7 @@
       --accent-soft: rgba(56, 163, 165, 0.18);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -110,26 +110,36 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      background: transparent;
+      --fill: 50%;
+      background: linear-gradient(
+        90deg,
+        var(--accent) 0%,
+        var(--accent) var(--fill),
+        rgba(232, 236, 244, 0.24) var(--fill),
+        rgba(232, 236, 244, 0.24) 100%
+      );
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 236, 244, 0.16);
       cursor: pointer;
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-soft), rgba(31, 36, 43, 0.18));
+      background: transparent;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      height: 14px;
-      width: 14px;
+      height: 13px;
+      width: 13px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 180%);
-      border: 2px solid var(--surface-strong);
-      margin-top: -4.5px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      margin-top: -3.5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
       transition: transform 0.15s ease, background-color 0.35s ease;
     }
 
@@ -179,7 +189,6 @@
       background: rgba(31, 36, 43, 0.36);
     }
 
-    /* Mobile device optimizations when .is-mobile-device is detected */
     body.is-mobile-device {
       background-attachment: scroll;
     }
@@ -195,31 +204,31 @@
     }
 
     body.is-mobile-device #canvas-frame {
-      height: 240px;
+      height: 215px;
       touch-action: pan-y;
     }
 
     body.is-mobile-device #chord-bar-strip {
-      max-height: 148px;
+      max-height: 124px;
     }
 
     body.is-mobile-device .inv-btn,
     body.is-mobile-device .dur-btn {
-      padding-top: 0.35rem;
-      padding-bottom: 0.35rem;
-      padding-left: 0.5rem;
-      padding-right: 0.5rem;
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+      padding-left: 0.45rem;
+      padding-right: 0.45rem;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
+<body class="min-h-screen flex flex-col justify-center gap-1 py-1 antialiased overflow-x-hidden">
 
   <!-- Hidden MIDI file input -->
   <input id="midi-file-input" type="file" accept=".mid,.midi,audio/midi" class="hidden" />
 
   <!-- Top HUD -->
-  <header class="w-full max-w-7xl mx-auto px-2.5 sm:px-5 pt-1.5 pb-0.5">
-    <div class="grid grid-cols-3 items-center gap-1.5">
+  <header class="w-full max-w-6xl mx-auto px-2 sm:px-4 pt-0.5 pb-0">
+    <div class="grid grid-cols-3 items-center gap-1">
 
       <!-- Left Column: KEY & SCALE + Background Color Preset & Spelling Selectors -->
       <div class="flex flex-col items-start min-w-0">
@@ -317,9 +326,9 @@
   </header>
 
   <!-- Centerpiece: 5-Voice Voice-Leading Ribbon Canvas + Bar Strip -->
-  <main class="w-full max-w-7xl mx-auto px-2.5 sm:px-5 flex-1 flex flex-col justify-center gap-1.5 py-0.5">
+  <main class="w-full max-w-6xl mx-auto px-2 sm:px-4 flex flex-col justify-center gap-1 py-0">
 
-    <div id="canvas-frame" class="relative w-full h-[270px] sm:h-[325px] lg:h-[360px] rounded-2xl overflow-hidden glass-surface shadow-[0_14px_38px_rgba(31,36,43,0.08)] cursor-ew-resize">
+    <div id="canvas-frame" class="relative w-full h-[230px] sm:h-[265px] lg:h-[290px] rounded-2xl overflow-hidden glass-surface shadow-[0_14px_38px_rgba(31,36,43,0.08)] cursor-ew-resize">
       <div id="canvas-scroll-container" class="w-full h-full overflow-x-auto overflow-y-hidden timeline-scroll">
         <div id="canvas-inner-track" class="relative h-full min-w-full">
           <canvas id="voice-canvas" class="block w-full h-full"></canvas>
@@ -383,17 +392,17 @@
         </div>
       </div>
 
-      <div id="chord-bar-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 max-h-[154px] overflow-y-auto pr-0.5"></div>
+      <div id="chord-bar-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1 max-h-[118px] overflow-y-auto pr-0.5"></div>
     </div>
 
   </main>
 
   <!-- Bottom Studio Controls -->
-  <footer class="w-full max-w-7xl mx-auto px-2.5 sm:px-5 pb-2 pt-0.5">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
+  <footer class="w-full max-w-6xl mx-auto px-2 sm:px-4 pb-1 pt-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-1.5">
 
       <!-- Card 1: Transport & Audio Parameters -->
-      <div class="lg:col-span-4 glass-surface rounded-2xl p-2.5 flex flex-col justify-between gap-1.5 shadow-sm">
+      <div class="lg:col-span-4 glass-surface rounded-2xl p-2 flex flex-col justify-between gap-1 shadow-sm">
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1">
             <button id="btn-play" type="button" title="Play / Pause (Space)" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[var(--ink)] hover:opacity-90 text-[var(--surface-strong)] font-semibold text-xs transition shadow-sm">
@@ -475,7 +484,7 @@
       </div>
 
       <!-- Card 2: Smart Generator & Presets -->
-      <div class="lg:col-span-4 glass-surface rounded-2xl p-2.5 flex flex-col justify-between gap-1 shadow-sm">
+      <div class="lg:col-span-4 glass-surface rounded-2xl p-2 flex flex-col justify-between gap-1 shadow-sm">
         <div class="flex items-center justify-between gap-1.5">
           <label for="preset-select" class="text-xs font-extrabold tracking-tight text-[var(--ink)] whitespace-nowrap">Presets</label>
           <select id="preset-select" aria-label="Curated Presets" class="text-[11px] font-semibold rounded-lg px-2 py-0.5 flex-1 min-w-0">
@@ -584,10 +593,10 @@
             </span>
           </div>
           <div class="flex items-center gap-1 text-[10px] font-mono flex-wrap">
-            <select id="mod-from-key" aria-label="Modulation Key 1 (Source Key)" title="Key 1 (Source Key)" class="font-mono text-[10px] font-bold rounded-lg px-1.5 py-0.5 min-w-[56px]"></select>
-            <span class="text-[var(--accent)] font-extrabold px-0.5">&rarr;</span>
-            <select id="mod-target-key" aria-label="Modulation Key 2 (Target Key)" title="Key 2 (Target Key)" class="font-mono text-[10px] font-bold rounded-lg px-1.5 py-0.5 min-w-[56px]"></select>
-            <select id="mod-vibe-preset" aria-label="Modulation Vibe Preset" title="Modulation Vibe Preset" class="font-mono text-[10px] font-semibold rounded-lg px-1.5 py-0.5 min-w-[84px]">
+            <select id="mod-from-key" aria-label="Modulation Key 1 (Source Key)" title="Key 1 (Source Key)" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[54px]"></select>
+            <span class="text-[var(--accent)] font-extrabold">&rarr;</span>
+            <select id="mod-target-key" aria-label="Modulation Key 2 (Target Key)" title="Key 2 (Target Key)" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[54px]"></select>
+            <select id="mod-vibe-preset" aria-label="Modulation Vibe Preset" title="Modulation Vibe Preset" class="font-mono text-[10px] font-semibold rounded-lg px-1 py-0.5 min-w-[84px]">
               <option value="keep" selected>Keep Vibe</option>
               <option value="warm_nostalgic">Warm &amp; Nostalgic</option>
               <option value="bright_uplifting">Bright &amp; Uplifting</option>
@@ -597,18 +606,13 @@
               <option value="tense_dramatic">Tense &amp; Dramatic</option>
               <option value="soulful_groovy">Soulful &amp; Groovy</option>
               <option value="sacred_chorale">Sacred Chorale</option>
-              <option value="emerald_aurora">Emerald Aurora</option>
-              <option value="crimson_velvet">Crimson Velvet</option>
-              <option value="ocean_abyss">Ocean Abyss</option>
-              <option value="violet_nebula">Violet Nebula</option>
-              <option value="copper_dusk">Copper Dusk</option>
             </select>
-            <select id="mod-mode" aria-label="Modulation Type" title="Modulation Method" class="font-mono text-[10px] font-semibold rounded-lg px-1.5 py-0.5 min-w-[80px]">
+            <select id="mod-mode" aria-label="Modulation Type" title="Modulation Method" class="font-mono text-[10px] font-semibold rounded-lg px-1 py-0.5 min-w-[78px]">
               <option value="pivot" selected>Pivot Chord</option>
               <option value="direct">Direct Shift</option>
               <option value="chromatic">Chromatic Prep</option>
             </select>
-            <select id="mod-scale" aria-label="Modulation Scale Type" title="Scale Type for Modulation" class="font-mono text-[10px] font-semibold rounded-lg px-1.5 py-0.5 min-w-[80px]">
+            <select id="mod-scale" aria-label="Modulation Scale Type" title="Scale Type for Modulation" class="font-mono text-[10px] font-semibold rounded-lg px-1 py-0.5 min-w-[78px]">
               <option value="keep" selected>Keep Scale</option>
               <option value="random">Rnd Scale</option>
               <option value="major">Major</option>
@@ -626,7 +630,7 @@
               <option value="whole_tone">Whole Tone</option>
               <option value="diminished_hw">Dim (Half-Whole)</option>
             </select>
-            <select id="mod-bars" aria-label="Modulation Bar Count" title="Modulated Progression Length (Keep or 2 to 64 bars)" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[52px]">
+            <select id="mod-bars" aria-label="Modulation Bar Count" title="Modulated Progression Length (Keep or 2 to 64 bars)" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[50px]">
               <option value="keep" selected>Keep</option>
               <option value="2">2b</option>
               <option value="4">4b</option>
@@ -639,7 +643,7 @@
               <option value="48">48b</option>
               <option value="64">64b</option>
             </select>
-            <select id="mod-add-bars" aria-label="Bars to Add in Modulation" title="Amount of Bars to Add to Modulation Progression" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[54px]">
+            <select id="mod-add-bars" aria-label="Bars to Add in Modulation" title="Amount of Bars to Add to Modulation Progression" class="font-mono text-[10px] font-bold rounded-lg px-1 py-0.5 min-w-[52px]">
               <option value="0" selected>+0b</option>
               <option value="1">+1b</option>
               <option value="2">+2b</option>
@@ -653,7 +657,7 @@
               Modulate
             </button>
           </div>
-          <button id="btn-generate-modulation" type="button" title="Generate a Voice-Led Progression Starting in Key 1 and Modulating to Key 2" class="w-full py-1 px-3 rounded-xl soft-pill hover:opacity-95 text-[var(--ink)] border border-[var(--accent)]/40 font-bold text-[11px] tracking-wide transition flex items-center justify-center gap-1.5">
+          <button id="btn-generate-modulation" type="button" title="Generate a Voice-Led Progression Starting in Key 1 and Modulating to Key 2" class="w-full py-1 px-2.5 rounded-xl soft-pill hover:opacity-95 text-[var(--ink)] border border-[var(--accent)]/40 font-bold text-[11px] tracking-wide transition flex items-center justify-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
@@ -663,7 +667,7 @@
       </div>
 
       <!-- Card 3: Bar Editor & Synth Timbre Controls -->
-      <div class="lg:col-span-4 glass-surface rounded-2xl p-2.5 flex flex-col justify-between gap-1 shadow-sm">
+      <div class="lg:col-span-4 glass-surface rounded-2xl p-2 flex flex-col justify-between gap-1 shadow-sm">
         <div class="flex items-center justify-between gap-1">
           <span id="editor-bar-label" class="text-[11px] font-mono font-extrabold text-[var(--ink)] soft-pill px-2 py-0.5 rounded-lg whitespace-nowrap">
             Bar 1
@@ -746,7 +750,7 @@
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1 flex-1 min-w-0">
             <label for="timbre-select" class="text-[10px] font-mono font-bold uppercase text-[var(--muted)]">SYNTH</label>
-            <select id="timbre-select" aria-label="Synth Timbre" class="flex-1 min-w-0 text-xs font-bold rounded-xl px-2 py-1 truncate">
+            <select id="timbre-select" aria-label="Synth Timbre" class="flex-1 min-w-0 text-xs font-bold rounded-xl px-2 py-0.5 truncate">
               <optgroup label="Warm &amp; Analog Synth">
                 <option value="warm_analog" selected>Warm Analog Synth</option>
                 <option value="juno_pad">Juno Lush Pad</option>
@@ -784,7 +788,7 @@
 
           <div class="flex items-center gap-1">
             <label for="sweep-mode-select" class="text-[10px] font-mono text-[var(--muted)]">SWEEP</label>
-            <select id="sweep-mode-select" aria-label="Pitch Sweep Curve" class="text-[10px] font-mono font-bold rounded-lg px-1.5 py-1">
+            <select id="sweep-mode-select" aria-label="Pitch Sweep Curve" class="text-[10px] font-mono font-bold rounded-lg px-1.5 py-0.5">
               <option value="linear" selected>Linear</option>
               <option value="exponential">Exp</option>
               <option value="scurve">S-Curve</option>
@@ -861,20 +865,9 @@
     function resolveSensibleKeySpelling(pc, scaleName = 'major', policy = state.spellingMode) {
       const idx = ((pc % 12) + 12) % 12;
       const modeToMajorOffset = {
-        major: 0,
-        lydian: -7,
-        mixolydian: 5,
-        dorian: -2,
-        minor: 3,
-        harmonic_minor: 3,
-        phrygian: -4,
-        locrian: -11,
-        melodic_minor: 3,
-        major_pentatonic: 0,
-        minor_pentatonic: 3,
-        blues: 3,
-        whole_tone: 0,
-        diminished_hw: 0
+        major: 0, lydian: -7, mixolydian: 5, dorian: -2, minor: 3,
+        harmonic_minor: 3, phrygian: -4, locrian: -11, melodic_minor: 3,
+        major_pentatonic: 0, minor_pentatonic: 3, blues: 3, whole_tone: 0, diminished_hw: 0
       };
       const majorOffset = modeToMajorOffset[scaleName] ?? 0;
       const parentMajorPc = (idx + majorOffset + 12) % 12;
@@ -895,7 +888,6 @@
       };
 
       const parentInfo = majorSigByPc[parentMajorPc] || majorSigByPc[0];
-
       let preferSharps;
       if (policy === 'sharps') {
         const sharpRootPc = noteToPc(parentInfo.sharpRoot);
@@ -930,7 +922,6 @@
       const absSig = Math.abs(parentInfo.sig);
       const accCount = Math.min(7, absSig);
       const accSymbol = parentInfo.sig > 0 ? '#' : parentInfo.sig < 0 ? 'b' : '';
-
       return { rootLabel, preferSharps, accCount, accSymbol };
     }
 
@@ -1105,138 +1096,138 @@
       },
       emerald_aurora: {
         label: 'Emerald Aurora',
-        bgTop: '#13241F', bgMid: '#0E1C18', bgBottom: '#0A1411',
-        bloom1: 'rgba(54, 204, 152, 0.24)', bloom2: 'rgba(72, 162, 214, 0.18)', bloom3: 'rgba(132, 214, 92, 0.16)',
-        surface: 'rgba(20, 36, 31, 0.88)', surfaceStrong: 'rgba(26, 46, 40, 0.96)', pill: 'rgba(33, 58, 50, 0.78)',
-        ink: '#E6F5EF', muted: '#8FB5A6', border: 'rgba(230, 245, 239, 0.14)',
-        accent: '#38CC9B', accentSoft: 'rgba(56, 204, 155, 0.18)', glow: 'rgba(56, 204, 155, 0.14)',
-        isDark: true, voiceHue: 160
+        bgTop: '#14241E', bgMid: '#101C18', bgBottom: '#0C1411',
+        bloom1: 'rgba(52, 211, 153, 0.24)', bloom2: 'rgba(56, 189, 248, 0.18)', bloom3: 'rgba(16, 185, 129, 0.18)',
+        surface: 'rgba(22, 36, 31, 0.88)', surfaceStrong: 'rgba(28, 45, 39, 0.96)', pill: 'rgba(35, 56, 49, 0.78)',
+        ink: '#E7F5EF', muted: '#94B3A5', border: 'rgba(231, 245, 239, 0.14)',
+        accent: '#34D399', accentSoft: 'rgba(52, 211, 153, 0.18)', glow: 'rgba(52, 211, 153, 0.14)',
+        isDark: true, voiceHue: 158
       },
       crimson_velvet: {
         label: 'Crimson Velvet',
-        bgTop: '#26151B', bgMid: '#1D1014', bgBottom: '#140B0E',
-        bloom1: 'rgba(214, 68, 96, 0.25)', bloom2: 'rgba(176, 78, 134, 0.18)', bloom3: 'rgba(208, 124, 64, 0.16)',
-        surface: 'rgba(38, 21, 27, 0.88)', surfaceStrong: 'rgba(48, 27, 34, 0.96)', pill: 'rgba(60, 34, 43, 0.78)',
-        ink: '#F5E8EC', muted: '#B895A0', border: 'rgba(245, 232, 236, 0.14)',
-        accent: '#E05A76', accentSoft: 'rgba(224, 90, 118, 0.18)', glow: 'rgba(224, 90, 118, 0.14)',
+        bgTop: '#28151A', bgMid: '#1F1014', bgBottom: '#160B0E',
+        bloom1: 'rgba(225, 29, 72, 0.24)', bloom2: 'rgba(244, 114, 182, 0.16)', bloom3: 'rgba(190, 18, 60, 0.18)',
+        surface: 'rgba(40, 21, 26, 0.88)', surfaceStrong: 'rgba(50, 27, 33, 0.96)', pill: 'rgba(62, 34, 41, 0.78)',
+        ink: '#F8E8EC', muted: '#BA98A1', border: 'rgba(248, 232, 236, 0.14)',
+        accent: '#FB7185', accentSoft: 'rgba(251, 113, 133, 0.18)', glow: 'rgba(251, 113, 133, 0.14)',
         isDark: true, voiceHue: 348
       },
       ocean_abyss: {
         label: 'Ocean Abyss',
         bgTop: '#121E2C', bgMid: '#0D1722', bgBottom: '#091018',
-        bloom1: 'rgba(52, 144, 218, 0.25)', bloom2: 'rgba(46, 192, 186, 0.18)', bloom3: 'rgba(92, 116, 212, 0.18)',
-        surface: 'rgba(18, 30, 44, 0.88)', surfaceStrong: 'rgba(24, 39, 56, 0.96)', pill: 'rgba(31, 49, 70, 0.78)',
-        ink: '#E6EFF9', muted: '#92ACC7', border: 'rgba(230, 239, 249, 0.14)',
-        accent: '#4AA3E8', accentSoft: 'rgba(74, 163, 232, 0.18)', glow: 'rgba(74, 163, 232, 0.14)',
-        isDark: true, voiceHue: 206
+        bloom1: 'rgba(14, 165, 233, 0.25)', bloom2: 'rgba(45, 212, 191, 0.18)', bloom3: 'rgba(59, 130, 246, 0.18)',
+        surface: 'rgba(20, 32, 46, 0.88)', surfaceStrong: 'rgba(26, 41, 58, 0.96)', pill: 'rgba(33, 51, 72, 0.78)',
+        ink: '#E6F0FA', muted: '#8FA6BF', border: 'rgba(230, 240, 250, 0.14)',
+        accent: '#38BDF8', accentSoft: 'rgba(56, 189, 248, 0.18)', glow: 'rgba(56, 189, 248, 0.14)',
+        isDark: true, voiceHue: 199
       },
       violet_nebula: {
         label: 'Violet Nebula',
-        bgTop: '#21162E', bgMid: '#191024', bgBottom: '#120B1A',
-        bloom1: 'rgba(164, 86, 224, 0.25)', bloom2: 'rgba(212, 92, 168, 0.18)', bloom3: 'rgba(92, 142, 224, 0.18)',
-        surface: 'rgba(33, 22, 46, 0.88)', surfaceStrong: 'rgba(42, 28, 58, 0.96)', pill: 'rgba(53, 36, 72, 0.78)',
-        ink: '#EFE8F7', muted: '#AD99C4', border: 'rgba(239, 232, 247, 0.14)',
-        accent: '#B574E8', accentSoft: 'rgba(181, 116, 232, 0.18)', glow: 'rgba(181, 116, 232, 0.14)',
-        isDark: true, voiceHue: 274
+        bgTop: '#21162E', bgMid: '#191124', bgBottom: '#120C1A',
+        bloom1: 'rgba(168, 85, 247, 0.25)', bloom2: 'rgba(236, 72, 153, 0.18)', bloom3: 'rgba(129, 140, 248, 0.18)',
+        surface: 'rgba(33, 22, 46, 0.88)', surfaceStrong: 'rgba(42, 28, 58, 0.96)', pill: 'rgba(52, 35, 72, 0.78)',
+        ink: '#F0E8FA', muted: '#A996C4', border: 'rgba(240, 232, 250, 0.14)',
+        accent: '#C084FC', accentSoft: 'rgba(192, 132, 252, 0.18)', glow: 'rgba(192, 132, 252, 0.14)',
+        isDark: true, voiceHue: 271
       },
       copper_dusk: {
         label: 'Copper Dusk',
-        bgTop: '#271C17', bgMid: '#1F1612', bgBottom: '#16100D',
-        bloom1: 'rgba(216, 118, 68, 0.25)', bloom2: 'rgba(168, 86, 118, 0.18)', bloom3: 'rgba(218, 166, 78, 0.18)',
-        surface: 'rgba(39, 28, 23, 0.88)', surfaceStrong: 'rgba(49, 35, 29, 0.96)', pill: 'rgba(61, 44, 36, 0.78)',
-        ink: '#F4EAE5', muted: '#B59B8F', border: 'rgba(244, 234, 229, 0.14)',
-        accent: '#E08456', accentSoft: 'rgba(224, 132, 86, 0.18)', glow: 'rgba(224, 132, 86, 0.14)',
-        isDark: true, voiceHue: 20
+        bgTop: '#271C16', bgMid: '#1F1611', bgBottom: '#16100C',
+        bloom1: 'rgba(234, 88, 12, 0.24)', bloom2: 'rgba(245, 158, 11, 0.18)', bloom3: 'rgba(180, 83, 9, 0.18)',
+        surface: 'rgba(39, 28, 22, 0.88)', surfaceStrong: 'rgba(49, 35, 28, 0.96)', pill: 'rgba(61, 44, 35, 0.78)',
+        ink: '#F5ECE6', muted: '#B59E90', border: 'rgba(245, 236, 230, 0.14)',
+        accent: '#FB923C', accentSoft: 'rgba(251, 146, 60, 0.18)', glow: 'rgba(251, 146, 60, 0.14)',
+        isDark: true, voiceHue: 24
       },
       crimson_sunset: {
         label: 'Crimson Sunset',
-        bgTop: '#291518', bgMid: '#201013', bgBottom: '#160B0D',
-        bloom1: 'rgba(224, 72, 72, 0.26)', bloom2: 'rgba(218, 132, 54, 0.20)', bloom3: 'rgba(164, 54, 98, 0.18)',
-        surface: 'rgba(41, 21, 24, 0.88)', surfaceStrong: 'rgba(52, 27, 31, 0.96)', pill: 'rgba(64, 34, 39, 0.78)',
-        ink: '#F6E8E9', muted: '#B99598', border: 'rgba(246, 232, 233, 0.14)',
-        accent: '#E86363', accentSoft: 'rgba(232, 99, 99, 0.18)', glow: 'rgba(232, 99, 99, 0.14)',
-        isDark: true, voiceHue: 358
+        bgTop: '#2B1618', bgMid: '#211012', bgBottom: '#170B0D',
+        bloom1: 'rgba(239, 68, 68, 0.25)', bloom2: 'rgba(249, 115, 22, 0.18)', bloom3: 'rgba(225, 29, 72, 0.18)',
+        surface: 'rgba(43, 22, 24, 0.88)', surfaceStrong: 'rgba(53, 28, 30, 0.96)', pill: 'rgba(66, 35, 38, 0.78)',
+        ink: '#FAE8EA', muted: '#BD979B', border: 'rgba(250, 232, 234, 0.14)',
+        accent: '#F87171', accentSoft: 'rgba(248, 113, 113, 0.18)', glow: 'rgba(248, 113, 113, 0.14)',
+        isDark: true, voiceHue: 356
       },
       mint_eclipse: {
         label: 'Mint Eclipse',
-        bgTop: '#132421', bgMid: '#0E1C1A', bgBottom: '#0A1412',
-        bloom1: 'rgba(62, 214, 178, 0.25)', bloom2: 'rgba(128, 96, 214, 0.18)', bloom3: 'rgba(56, 178, 196, 0.18)',
-        surface: 'rgba(19, 36, 33, 0.88)', surfaceStrong: 'rgba(25, 46, 42, 0.96)', pill: 'rgba(32, 58, 53, 0.78)',
-        ink: '#E6F5F1', muted: '#8FB5AC', border: 'rgba(230, 245, 241, 0.14)',
-        accent: '#42D4B2', accentSoft: 'rgba(66, 212, 178, 0.18)', glow: 'rgba(66, 212, 178, 0.14)',
-        isDark: true, voiceHue: 166
+        bgTop: '#132422', bgMid: '#0E1C1A', bgBottom: '#0A1413',
+        bloom1: 'rgba(45, 212, 191, 0.24)', bloom2: 'rgba(139, 92, 246, 0.16)', bloom3: 'rgba(20, 184, 166, 0.18)',
+        surface: 'rgba(20, 36, 34, 0.88)', surfaceStrong: 'rgba(26, 45, 43, 0.96)', pill: 'rgba(33, 56, 53, 0.78)',
+        ink: '#E6F5F3', muted: '#91B3AF', border: 'rgba(230, 245, 243, 0.14)',
+        accent: '#2DD4BF', accentSoft: 'rgba(45, 212, 191, 0.18)', glow: 'rgba(45, 212, 191, 0.14)',
+        isDark: true, voiceHue: 172
       },
       golden_hour: {
         label: 'Golden Hour',
-        bgTop: '#282114', bgMid: '#201A10', bgBottom: '#17130B',
-        bloom1: 'rgba(232, 176, 54, 0.27)', bloom2: 'rgba(214, 112, 48, 0.20)', bloom3: 'rgba(184, 152, 62, 0.18)',
-        surface: 'rgba(40, 33, 20, 0.88)', surfaceStrong: 'rgba(51, 42, 26, 0.96)', pill: 'rgba(63, 52, 32, 0.78)',
-        ink: '#F5EFE0', muted: '#B8A886', border: 'rgba(245, 239, 224, 0.14)',
-        accent: '#E8B036', accentSoft: 'rgba(232, 176, 54, 0.18)', glow: 'rgba(232, 176, 54, 0.14)',
-        isDark: true, voiceHue: 42
+        bgTop: '#292114', bgMid: '#20190F', bgBottom: '#17120A',
+        bloom1: 'rgba(250, 204, 21, 0.24)', bloom2: 'rgba(245, 158, 11, 0.20)', bloom3: 'rgba(217, 119, 6, 0.16)',
+        surface: 'rgba(41, 33, 20, 0.88)', surfaceStrong: 'rgba(51, 41, 25, 0.96)', pill: 'rgba(63, 51, 31, 0.78)',
+        ink: '#FBF3E2', muted: '#BFA984', border: 'rgba(251, 243, 226, 0.14)',
+        accent: '#FACC15', accentSoft: 'rgba(250, 204, 21, 0.18)', glow: 'rgba(250, 204, 21, 0.14)',
+        isDark: true, voiceHue: 46
       },
       royal_indigo: {
         label: 'Royal Indigo',
-        bgTop: '#16172D', bgMid: '#111224', bgBottom: '#0C0D1A',
-        bloom1: 'rgba(92, 108, 228, 0.26)', bloom2: 'rgba(154, 88, 218, 0.20)', bloom3: 'rgba(64, 168, 218, 0.18)',
-        surface: 'rgba(22, 23, 45, 0.88)', surfaceStrong: 'rgba(28, 30, 57, 0.96)', pill: 'rgba(35, 38, 71, 0.78)',
-        ink: '#E8EAFA', muted: '#9599C4', border: 'rgba(232, 234, 250, 0.14)',
-        accent: '#6C7EE8', accentSoft: 'rgba(108, 126, 232, 0.18)', glow: 'rgba(108, 126, 232, 0.14)',
-        isDark: true, voiceHue: 232
+        bgTop: '#16192E', bgMid: '#101324', bgBottom: '#0B0D1A',
+        bloom1: 'rgba(99, 102, 241, 0.25)', bloom2: 'rgba(56, 189, 248, 0.18)', bloom3: 'rgba(139, 92, 246, 0.18)',
+        surface: 'rgba(22, 25, 46, 0.88)', surfaceStrong: 'rgba(28, 32, 58, 0.96)', pill: 'rgba(35, 40, 72, 0.78)',
+        ink: '#E8EAFA', muted: '#969CC4', border: 'rgba(232, 234, 250, 0.14)',
+        accent: '#818CF8', accentSoft: 'rgba(129, 140, 248, 0.18)', glow: 'rgba(129, 140, 248, 0.14)',
+        isDark: true, voiceHue: 238
       },
       coral_reef: {
         label: 'Coral Reef',
-        bgTop: '#281A18', bgMid: '#201413', bgBottom: '#170E0D',
-        bloom1: 'rgba(228, 104, 84, 0.26)', bloom2: 'rgba(48, 184, 176, 0.20)', bloom3: 'rgba(224, 152, 78, 0.18)',
-        surface: 'rgba(40, 26, 24, 0.88)', surfaceStrong: 'rgba(51, 33, 31, 0.96)', pill: 'rgba(63, 41, 38, 0.78)',
-        ink: '#F5EAE8', muted: '#B69994', border: 'rgba(245, 234, 232, 0.14)',
-        accent: '#E87A68', accentSoft: 'rgba(232, 122, 104, 0.18)', glow: 'rgba(232, 122, 104, 0.14)',
-        isDark: true, voiceHue: 8
+        bgTop: '#291918', bgMid: '#201312', bgBottom: '#170D0C',
+        bloom1: 'rgba(251, 113, 133, 0.24)', bloom2: 'rgba(20, 184, 166, 0.18)', bloom3: 'rgba(249, 115, 22, 0.18)',
+        surface: 'rgba(41, 25, 24, 0.88)', surfaceStrong: 'rgba(51, 31, 30, 0.96)', pill: 'rgba(63, 39, 37, 0.78)',
+        ink: '#F9EAE9', muted: '#BA9A98', border: 'rgba(249, 234, 233, 0.14)',
+        accent: '#FB7185', accentSoft: 'rgba(251, 113, 133, 0.18)', glow: 'rgba(251, 113, 133, 0.14)',
+        isDark: true, voiceHue: 350
       },
       arctic_aurora: {
         label: 'Arctic Aurora',
-        bgTop: '#13222A', bgMid: '#0E1A21', bgBottom: '#0A1318',
-        bloom1: 'rgba(72, 214, 168, 0.25)', bloom2: 'rgba(116, 124, 228, 0.20)', bloom3: 'rgba(64, 176, 218, 0.18)',
-        surface: 'rgba(19, 34, 42, 0.88)', surfaceStrong: 'rgba(25, 44, 54, 0.96)', pill: 'rgba(32, 55, 67, 0.78)',
-        ink: '#E6F2F6', muted: '#8FAEB8', border: 'rgba(230, 242, 246, 0.14)',
-        accent: '#48D6A8', accentSoft: 'rgba(72, 214, 168, 0.18)', glow: 'rgba(72, 214, 168, 0.14)',
-        isDark: true, voiceHue: 162
+        bgTop: '#122229', bgMid: '#0D1A20', bgBottom: '#081216',
+        bloom1: 'rgba(56, 189, 248, 0.24)', bloom2: 'rgba(74, 222, 128, 0.18)', bloom3: 'rgba(129, 140, 248, 0.16)',
+        surface: 'rgba(18, 34, 41, 0.88)', surfaceStrong: 'rgba(23, 43, 52, 0.96)', pill: 'rgba(29, 53, 64, 0.78)',
+        ink: '#E6F3F8', muted: '#8FB0BD', border: 'rgba(230, 243, 248, 0.14)',
+        accent: '#38BDF8', accentSoft: 'rgba(56, 189, 248, 0.18)', glow: 'rgba(56, 189, 248, 0.14)',
+        isDark: true, voiceHue: 196
       },
       plum_velvet: {
         label: 'Plum Velvet',
-        bgTop: '#241524', bgMid: '#1C101C', bgBottom: '#140B14',
-        bloom1: 'rgba(186, 74, 158, 0.25)', bloom2: 'rgba(132, 76, 198, 0.20)', bloom3: 'rgba(212, 112, 128, 0.18)',
-        surface: 'rgba(36, 21, 36, 0.88)', surfaceStrong: 'rgba(46, 27, 46, 0.96)', pill: 'rgba(58, 34, 58, 0.78)',
-        ink: '#F2E7F2', muted: '#B294B2', border: 'rgba(242, 231, 242, 0.14)',
-        accent: '#C864B4', accentSoft: 'rgba(200, 100, 180, 0.18)', glow: 'rgba(200, 100, 180, 0.14)',
-        isDark: true, voiceHue: 312
+        bgTop: '#241626', bgMid: '#1B101D', bgBottom: '#130B14',
+        bloom1: 'rgba(192, 38, 211, 0.24)', bloom2: 'rgba(244, 114, 182, 0.18)', bloom3: 'rgba(147, 51, 234, 0.18)',
+        surface: 'rgba(36, 22, 38, 0.88)', surfaceStrong: 'rgba(46, 28, 48, 0.96)', pill: 'rgba(57, 35, 60, 0.78)',
+        ink: '#F5E8F7', muted: '#B596BA', border: 'rgba(245, 232, 247, 0.14)',
+        accent: '#E879F9', accentSoft: 'rgba(232, 121, 249, 0.18)', glow: 'rgba(232, 121, 249, 0.14)',
+        isDark: true, voiceHue: 292
       },
       amber_ember: {
         label: 'Amber Ember',
-        bgTop: '#291913', bgMid: '#20130E', bgBottom: '#170E0A',
-        bloom1: 'rgba(224, 96, 44, 0.26)', bloom2: 'rgba(218, 152, 48, 0.20)', bloom3: 'rgba(168, 58, 48, 0.18)',
-        surface: 'rgba(41, 25, 19, 0.88)', surfaceStrong: 'rgba(52, 32, 24, 0.96)', pill: 'rgba(64, 40, 30, 0.78)',
-        ink: '#F5EAE5', muted: '#B7988C', border: 'rgba(245, 234, 229, 0.14)',
-        accent: '#E46E3E', accentSoft: 'rgba(228, 110, 62, 0.18)', glow: 'rgba(228, 110, 62, 0.14)',
-        isDark: true, voiceHue: 16
+        bgTop: '#291B12', bgMid: '#20150E', bgBottom: '#170E09',
+        bloom1: 'rgba(245, 158, 11, 0.25)', bloom2: 'rgba(220, 38, 38, 0.18)', bloom3: 'rgba(234, 88, 12, 0.18)',
+        surface: 'rgba(41, 27, 18, 0.88)', surfaceStrong: 'rgba(51, 34, 23, 0.96)', pill: 'rgba(63, 42, 29, 0.78)',
+        ink: '#FAF0E6', muted: '#BD9E88', border: 'rgba(250, 240, 230, 0.14)',
+        accent: '#F59E0B', accentSoft: 'rgba(245, 158, 11, 0.18)', glow: 'rgba(245, 158, 11, 0.14)',
+        isDark: true, voiceHue: 36
       },
       teal_lagoon: {
         label: 'Teal Lagoon',
-        bgTop: '#122426', bgMid: '#0D1C1E', bgBottom: '#091416',
-        bloom1: 'rgba(46, 196, 192, 0.25)', bloom2: 'rgba(58, 142, 208, 0.18)', bloom3: 'rgba(98, 212, 168, 0.16)',
-        surface: 'rgba(18, 36, 38, 0.88)', surfaceStrong: 'rgba(24, 46, 49, 0.96)', pill: 'rgba(30, 58, 62, 0.78)',
-        ink: '#E6F4F4', muted: '#8EB2B4', border: 'rgba(230, 244, 244, 0.14)',
-        accent: '#38C4C0', accentSoft: 'rgba(56, 196, 192, 0.18)', glow: 'rgba(56, 196, 192, 0.14)',
-        isDark: true, voiceHue: 178
+        bgTop: '#122325', bgMid: '#0D1B1D', bgBottom: '#081214',
+        bloom1: 'rgba(20, 184, 166, 0.25)', bloom2: 'rgba(14, 165, 233, 0.18)', bloom3: 'rgba(6, 182, 212, 0.18)',
+        surface: 'rgba(18, 35, 37, 0.88)', surfaceStrong: 'rgba(23, 44, 47, 0.96)', pill: 'rgba(29, 55, 58, 0.78)',
+        ink: '#E6F4F5', muted: '#8FB2B5', border: 'rgba(230, 244, 245, 0.14)',
+        accent: '#14B8A6', accentSoft: 'rgba(20, 184, 166, 0.18)', glow: 'rgba(20, 184, 166, 0.14)',
+        isDark: true, voiceHue: 174
       },
       magenta_haze: {
         label: 'Magenta Haze',
-        bgTop: '#261525', bgMid: '#1E101D', bgBottom: '#150B15',
-        bloom1: 'rgba(218, 72, 168, 0.25)', bloom2: 'rgba(96, 154, 224, 0.18)', bloom3: 'rgba(186, 92, 214, 0.18)',
-        surface: 'rgba(38, 21, 37, 0.88)', surfaceStrong: 'rgba(48, 27, 47, 0.96)', pill: 'rgba(60, 34, 59, 0.78)',
-        ink: '#F4E7F3', muted: '#B594B3', border: 'rgba(244, 231, 243, 0.14)',
-        accent: '#DE62B4', accentSoft: 'rgba(222, 98, 180, 0.18)', glow: 'rgba(222, 98, 180, 0.14)',
-        isDark: true, voiceHue: 320
+        bgTop: '#281524', bgMid: '#1F101C', bgBottom: '#160B14',
+        bloom1: 'rgba(219, 39, 119, 0.25)', bloom2: 'rgba(168, 85, 247, 0.18)', bloom3: 'rgba(244, 63, 94, 0.18)',
+        surface: 'rgba(40, 21, 36, 0.88)', surfaceStrong: 'rgba(50, 27, 45, 0.96)', pill: 'rgba(62, 34, 56, 0.78)',
+        ink: '#F9E8F3', muted: '#BD96B0', border: 'rgba(249, 232, 243, 0.14)',
+        accent: '#F472B6', accentSoft: 'rgba(244, 114, 182, 0.18)', glow: 'rgba(244, 114, 182, 0.14)',
+        isDark: true, voiceHue: 326
       }
     };
 
@@ -1245,127 +1236,40 @@
     ]);
 
     const VIBE_LABELS = {
-      sacred_chorale: 'Sacred Chorale',
-      vocal_chorale: 'Vocal Chorale',
-      cathedral_chorale: 'Cathedral Chorale',
-      velvet_chorale: 'Velvet Chorale',
-      warm_nostalgic: 'Warm & Nostalgic',
-      bright_uplifting: 'Bright & Uplifting',
-      melancholic_wistful: 'Melancholic & Wistful',
-      dark_cinematic: 'Dark & Cinematic',
-      dreamy_ethereal: 'Dreamy & Ethereal',
-      tense_dramatic: 'Tense & Dramatic',
-      soulful_groovy: 'Soulful & Groovy',
-      motown_funk: 'Motown & R&B Bounce',
-      lavender_twilight: 'Lavender Twilight',
-      sage_botanical: 'Sage & Botanical',
-      rose_quartz_dusk: 'Rose Quartz Dusk',
-      amber_vinyl: 'Amber Vinyl Lounge',
-      nordic_glacier: 'Nordic Glacier Mist',
-      solar_terracotta: 'Solar Terracotta',
-      midnight_velvet: 'Midnight Velvet (Dark)',
-      emerald_aurora: 'Emerald Aurora',
-      crimson_velvet: 'Crimson Velvet',
-      ocean_abyss: 'Ocean Abyss',
-      violet_nebula: 'Violet Nebula',
-      copper_dusk: 'Copper Dusk',
-      crimson_sunset: 'Crimson Sunset',
-      mint_eclipse: 'Mint Eclipse',
-      golden_hour: 'Golden Hour',
-      royal_indigo: 'Royal Indigo',
-      coral_reef: 'Coral Reef',
-      arctic_aurora: 'Arctic Aurora',
-      plum_velvet: 'Plum Velvet',
-      amber_ember: 'Amber Ember',
-      teal_lagoon: 'Teal Lagoon',
-      magenta_haze: 'Magenta Haze'
+      sacred_chorale: 'Sacred Chorale', vocal_chorale: 'Vocal Chorale',
+      cathedral_chorale: 'Cathedral Chorale', velvet_chorale: 'Velvet Chorale',
+      warm_nostalgic: 'Warm & Nostalgic', bright_uplifting: 'Bright & Uplifting',
+      melancholic_wistful: 'Melancholic & Wistful', dark_cinematic: 'Dark & Cinematic',
+      dreamy_ethereal: 'Dreamy & Ethereal', tense_dramatic: 'Tense & Dramatic',
+      soulful_groovy: 'Soulful & Groovy', motown_funk: 'Motown & R&B Bounce',
+      lavender_twilight: 'Lavender Twilight', sage_botanical: 'Sage & Botanical',
+      rose_quartz_dusk: 'Rose Quartz Dusk', amber_vinyl: 'Amber Vinyl Lounge',
+      nordic_glacier: 'Nordic Glacier Mist', solar_terracotta: 'Solar Terracotta',
+      midnight_velvet: 'Midnight Velvet (Dark)', emerald_aurora: 'Emerald Aurora',
+      crimson_velvet: 'Crimson Velvet', ocean_abyss: 'Ocean Abyss',
+      violet_nebula: 'Violet Nebula', copper_dusk: 'Copper Dusk',
+      crimson_sunset: 'Crimson Sunset', mint_eclipse: 'Mint Eclipse',
+      golden_hour: 'Golden Hour', royal_indigo: 'Royal Indigo',
+      coral_reef: 'Coral Reef', arctic_aurora: 'Arctic Aurora',
+      plum_velvet: 'Plum Velvet', amber_ember: 'Amber Ember',
+      teal_lagoon: 'Teal Lagoon', magenta_haze: 'Magenta Haze'
     };
 
     const SCALES = {
-      major: {
-        label: 'Major',
-        intervals: [0, 2, 4, 5, 7, 9, 11],
-        qualities: ['maj7', 'm7', 'm7', 'maj7', '7', 'm7', 'm7b5'],
-        romans: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii\u00b0']
-      },
-      minor: {
-        label: 'Natural Minor',
-        intervals: [0, 2, 3, 5, 7, 8, 10],
-        qualities: ['m7', 'm7b5', 'maj7', 'm7', 'm7', 'maj7', '7'],
-        romans: ['i', 'ii\u00b0', 'bIII', 'iv', 'v', 'bVI', 'bVII']
-      },
-      dorian: {
-        label: 'Dorian',
-        intervals: [0, 2, 3, 5, 7, 9, 10],
-        qualities: ['m7', 'm7', 'maj7', '7', 'm7', 'm7b5', 'maj7'],
-        romans: ['i', 'ii', 'bIII', 'IV', 'v', 'vi\u00b0', 'bVII']
-      },
-      mixolydian: {
-        label: 'Mixolydian',
-        intervals: [0, 2, 4, 5, 7, 9, 10],
-        qualities: ['7', 'm7', 'm7b5', 'maj7', 'm7', 'm7', 'maj7'],
-        romans: ['I', 'ii', 'iii\u00b0', 'IV', 'v', 'vi', 'bVII']
-      },
-      lydian: {
-        label: 'Lydian',
-        intervals: [0, 2, 4, 6, 7, 9, 11],
-        qualities: ['maj7', '7', 'm7', 'm7b5', 'maj7', 'm7', 'm7'],
-        romans: ['I', 'II', 'iii', '#iv\u00b0', 'V', 'vi', 'vii']
-      },
-      harmonic_minor: {
-        label: 'Harmonic Minor',
-        intervals: [0, 2, 3, 5, 7, 8, 11],
-        qualities: ['m7', 'm7b5', 'maj7', 'm7', '7', 'maj7', 'dim7'],
-        romans: ['i', 'ii\u00b0', 'bIII+', 'iv', 'V', 'bVI', 'vii\u00b0']
-      },
-      phrygian: {
-        label: 'Phrygian',
-        intervals: [0, 1, 3, 5, 7, 8, 10],
-        qualities: ['m7', 'maj7', '7', 'm7', 'm7b5', 'maj7', 'm7'],
-        romans: ['i', 'bII', 'bIII', 'iv', 'v\u00b0', 'bVI', 'bvii']
-      },
-      locrian: {
-        label: 'Locrian',
-        intervals: [0, 1, 3, 5, 6, 8, 10],
-        qualities: ['m7b5', 'maj7', 'm7', 'm7', 'maj7', '7', 'm7'],
-        romans: ['i\u00b0', 'bII', 'biii', 'iv', 'bV', 'bVI', 'bvii']
-      },
-      melodic_minor: {
-        label: 'Melodic Minor',
-        intervals: [0, 2, 3, 5, 7, 9, 11],
-        qualities: ['m(maj7)', 'm7', 'aug7', '7', '7', 'm7b5', 'm7b5'],
-        romans: ['i', 'ii', 'bIII+', 'IV', 'V', 'vi\u00b0', 'vii\u00b0']
-      },
-      major_pentatonic: {
-        label: 'Major Pentatonic',
-        intervals: [0, 2, 4, 7, 9],
-        qualities: ['maj9', 'm7', 'm7', '6/9', 'm7'],
-        romans: ['I', 'ii', 'iii', 'V', 'vi']
-      },
-      minor_pentatonic: {
-        label: 'Minor Pentatonic',
-        intervals: [0, 3, 5, 7, 10],
-        qualities: ['m9', 'm7', 'm7', '7', 'maj7'],
-        romans: ['i', 'bIII', 'iv', 'v', 'bVII']
-      },
-      blues: {
-        label: 'Blues Scale',
-        intervals: [0, 3, 5, 6, 7, 10],
-        qualities: ['7#9', 'm7', '7', 'dim7', '7', '7'],
-        romans: ['I7', 'biii', 'IV7', '#iv\u00b0', 'V7', 'bVII7']
-      },
-      whole_tone: {
-        label: 'Whole Tone',
-        intervals: [0, 2, 4, 6, 8, 10],
-        qualities: ['7#11', '7#11', 'aug7', '7#11', 'aug7', '7#11'],
-        romans: ['I+', 'II+', 'III+', '#IV+', '#V+', 'bVII+']
-      },
-      diminished_hw: {
-        label: 'Dim (Half-Whole)',
-        intervals: [0, 1, 3, 4, 6, 7, 9, 10],
-        qualities: ['dim7', '7b9', 'dim7', '7#9', 'dim7', '7b13', 'dim7', '7'],
-        romans: ['i\u00b0', 'bII7', 'biii\u00b0', 'III7', '#iv\u00b0', 'V7', 'vi\u00b0', 'bVII7']
-      }
+      major: { label: 'Major', intervals: [0, 2, 4, 5, 7, 9, 11], qualities: ['maj7', 'm7', 'm7', 'maj7', '7', 'm7', 'm7b5'], romans: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii\u00b0'] },
+      minor: { label: 'Natural Minor', intervals: [0, 2, 3, 5, 7, 8, 10], qualities: ['m7', 'm7b5', 'maj7', 'm7', 'm7', 'maj7', '7'], romans: ['i', 'ii\u00b0', 'bIII', 'iv', 'v', 'bVI', 'bVII'] },
+      dorian: { label: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10], qualities: ['m7', 'm7', 'maj7', '7', 'm7', 'm7b5', 'maj7'], romans: ['i', 'ii', 'bIII', 'IV', 'v', 'vi\u00b0', 'bVII'] },
+      mixolydian: { label: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10], qualities: ['7', 'm7', 'm7b5', 'maj7', 'm7', 'm7', 'maj7'], romans: ['I', 'ii', 'iii\u00b0', 'IV', 'v', 'vi', 'bVII'] },
+      lydian: { label: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11], qualities: ['maj7', '7', 'm7', 'm7b5', 'maj7', 'm7', 'm7'], romans: ['I', 'II', 'iii', '#iv\u00b0', 'V', 'vi', 'vii'] },
+      harmonic_minor: { label: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11], qualities: ['m7', 'm7b5', 'maj7', 'm7', '7', 'maj7', 'dim7'], romans: ['i', 'ii\u00b0', 'bIII+', 'iv', 'V', 'bVI', 'vii\u00b0'] },
+      phrygian: { label: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10], qualities: ['m7', 'maj7', '7', 'm7', 'm7b5', 'maj7', 'm7'], romans: ['i', 'bII', 'bIII', 'iv', 'v\u00b0', 'bVI', 'bvii'] },
+      locrian: { label: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10], qualities: ['m7b5', 'maj7', 'm7', 'm7', 'maj7', '7', 'm7'], romans: ['i\u00b0', 'bII', 'biii', 'iv', 'bV', 'bVI', 'bvii'] },
+      melodic_minor: { label: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11], qualities: ['m(maj7)', 'm7', 'aug7', '7', '7', 'm7b5', 'm7b5'], romans: ['i', 'ii', 'bIII+', 'IV', 'V', 'vi\u00b0', 'vii\u00b0'] },
+      major_pentatonic: { label: 'Major Pentatonic', intervals: [0, 2, 4, 7, 9], qualities: ['maj9', 'm7', 'm7', '6/9', 'm7'], romans: ['I', 'ii', 'iii', 'V', 'vi'] },
+      minor_pentatonic: { label: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10], qualities: ['m9', 'm7', 'm7', '7', 'maj7'], romans: ['i', 'bIII', 'iv', 'v', 'bVII'] },
+      blues: { label: 'Blues Scale', intervals: [0, 3, 5, 6, 7, 10], qualities: ['7#9', 'm7', '7', 'dim7', '7', '7'], romans: ['I7', 'biii', 'IV7', '#iv\u00b0', 'V7', 'bVII7'] },
+      whole_tone: { label: 'Whole Tone', intervals: [0, 2, 4, 6, 8, 10], qualities: ['7#11', '7#11', 'aug7', '7#11', 'aug7', '7#11'], romans: ['I+', 'II+', 'III+', '#IV+', '#V+', 'bVII+'] },
+      diminished_hw: { label: 'Dim (Half-Whole)', intervals: [0, 1, 3, 4, 6, 7, 9, 10], qualities: ['dim7', '7b9', 'dim7', '7#9', 'dim7', '7b13', 'dim7', '7'], romans: ['i\u00b0', 'bII7', 'biii\u00b0', 'III7', '#iv\u00b0', 'V7', 'vi\u00b0', 'bVII7'] }
     };
 
     const CHORD_DEFS = {
@@ -1762,60 +1666,6 @@
       return 'warm_nostalgic';
     }
 
-    const CHORD_SIGNATURE_COLORS = {
-      '0|maj':  { hue: 0,   sat: 76, light: 54 }, // C major -> steady crimson red
-      '0|maj7': { hue: 0,   sat: 74, light: 56 }, // Cmaj7 -> steady crimson red
-      '0|maj9': { hue: 0,   sat: 76, light: 58 },
-      '0|6/9':  { hue: 0,   sat: 72, light: 56 },
-      '0|add9': { hue: 0,   sat: 75, light: 55 },
-      '0|min':  { hue: 0,   sat: 72, light: 48 }, // Cm -> consistent red gradient family
-      '0|m7':   { hue: 0,   sat: 70, light: 50 },
-      '0|m9':   { hue: 0,   sat: 70, light: 52 },
-      '0|7':    { hue: 4,   sat: 78, light: 54 },
-      '2|min':  { hue: 210, sat: 72, light: 52 },
-      '2|m7':   { hue: 210, sat: 74, light: 54 },
-      '2|m9':   { hue: 210, sat: 74, light: 56 },
-      '2|maj':  { hue: 210, sat: 76, light: 54 },
-      '2|maj7': { hue: 210, sat: 74, light: 55 },
-      '4|min':  { hue: 152, sat: 68, light: 48 },
-      '4|m7':   { hue: 152, sat: 70, light: 50 },
-      '4|m9':   { hue: 152, sat: 70, light: 52 },
-      '5|maj':  { hue: 36,  sat: 80, light: 54 },
-      '5|maj7': { hue: 36,  sat: 82, light: 56 },
-      '5|maj9': { hue: 36,  sat: 82, light: 57 },
-      '5|min':  { hue: 36,  sat: 74, light: 48 },
-      '5|m7':   { hue: 36,  sat: 74, light: 50 },
-      '5|m9':   { hue: 36,  sat: 74, light: 52 },
-      '7|7':    { hue: 268, sat: 72, light: 56 },
-      '7|13':   { hue: 268, sat: 74, light: 58 },
-      '7|maj':  { hue: 268, sat: 70, light: 54 },
-      '7|maj7': { hue: 268, sat: 70, light: 56 },
-      '7|sus4': { hue: 268, sat: 72, light: 55 },
-      '9|min':  { hue: 320, sat: 70, light: 50 },
-      '9|m7':   { hue: 320, sat: 72, light: 52 },
-      '9|m9':   { hue: 320, sat: 72, light: 54 },
-      '9|maj':  { hue: 320, sat: 74, light: 54 },
-      '9|maj7': { hue: 320, sat: 74, light: 56 }
-    };
-
-    function getConsistentChordColor(chord) {
-      const rootPc = noteToPc(chord?.root || 'C');
-      const q = chord?.quality || 'maj7';
-      const sigKey = `${rootPc}|${q}`;
-      if (CHORD_SIGNATURE_COLORS[sigKey]) {
-        return CHORD_SIGNATURE_COLORS[sigKey];
-      }
-
-      const baseHue = ((rootPc * 30) % 360 + 360) % 360;
-      const isMinor = q.startsWith('m') && !q.startsWith('maj');
-      const isDim = q === 'dim7' || q === 'm7b5';
-      return {
-        hue: baseHue,
-        sat: isDim ? 78 : isMinor ? 68 : 75,
-        light: isDim ? 46 : isMinor ? 50 : 55
-      };
-    }
-
     function computeProgressionGradientVariation(seed = state.gradientSeed) {
       const keyPc = noteToPc(state.key);
       const scaleKeys = Object.keys(SCALES);
@@ -1892,32 +1742,6 @@
       const resolvedKey = state.bgPreset === 'auto' ? detectAutoBackgroundPresetKey() : state.bgPreset;
       state.resolvedBgKey = resolvedKey;
       return BACKGROUND_PRESETS[resolvedKey] || BACKGROUND_PRESETS.warm_nostalgic;
-    }
-
-    function getChordColorShift(chord, segIndex = 0, beatPos = state.currentBeat) {
-      const chordCol = getConsistentChordColor(chord);
-      const baseHue = chordCol.hue;
-      // Keep blooms in the same hue family as the chord so the background reads as a unified gradient
-      const secondaryHue = (baseHue + 8) % 360;
-      const tertiaryHue = (baseHue + 354) % 360;
-
-      const b1x = 20;
-      const b1y = 22;
-      const b2x = 78;
-      const b2y = 70;
-
-      return {
-        baseHue,
-        secondaryHue,
-        tertiaryHue,
-        sat: chordCol.sat,
-        light: chordCol.light,
-        bloom1: `hsla(${baseHue}, ${chordCol.sat}%, ${chordCol.light}%, 0.36)`,
-        bloom2: `hsla(${secondaryHue}, ${Math.max(55, chordCol.sat - 6)}%, ${Math.max(36, chordCol.light - 8)}%, 0.28)`,
-        bloom3: `hsla(${tertiaryHue}, ${Math.max(52, chordCol.sat - 10)}%, ${Math.max(26, chordCol.light - 18)}%, 0.24)`,
-        bloom1Pos: `${b1x}% ${b1y}%`,
-        bloom2Pos: `${b2x}% ${b2y}%`
-      };
     }
 
     function getActivePresetVibeLabel() {
@@ -2133,7 +1957,6 @@
       const keyPc = noteToPc(state.key);
       const resolvedKey = resolveSensibleKeySpelling(keyPc, state.scale, state.spellingMode);
       state.key = resolvedKey.rootLabel;
-
       const preferSharps = resolvedKey.preferSharps;
 
       state.chords.forEach((chord) => {
@@ -2304,30 +2127,13 @@
       if (!chord) return 'Color: 7th';
       const q = chord.quality || 'maj7';
       const map = {
-        maj7: 'Color: Maj7',
-        m7: 'Color: Min7',
-        '7': 'Tension: Dom7',
-        'm(maj7)': 'Tension: Mel-Min',
-        maj9: 'Color: Maj9',
-        m9: 'Color: Min9',
-        m11: 'Color: Min11',
-        '13': 'Tension: Dom13',
-        '6/9': 'Color: 6/9',
-        add9: 'Color: Add9',
-        sus2: 'Susp: Sus2',
-        sus4: 'Susp: Sus4',
-        m7b5: 'Tension: Half-Dim',
-        dim7: 'Tension: Dim7',
-        aug7: 'Tension: Aug7',
-        'maj7#11': 'Color: Lydian #11',
-        '7#11': 'Tension: Lydian Dom',
-        '7b13': 'Tension: Dom b13',
-        '7#9': 'Tension: Dom #9',
-        '7b9': 'Tension: Dom b9',
-        '7alt': 'Tension: Altered Dom',
-        maj: 'Color: Major Triad',
-        min: 'Color: Minor Triad',
-        root: 'Color: Unison/Octave'
+        maj7: 'Color: Maj7', m7: 'Color: Min7', '7': 'Tension: Dom7', 'm(maj7)': 'Tension: Mel-Min',
+        maj9: 'Color: Maj9', m9: 'Color: Min9', m11: 'Color: Min11', '13': 'Tension: Dom13',
+        '6/9': 'Color: 6/9', add9: 'Color: Add9', sus2: 'Susp: Sus2', sus4: 'Susp: Sus4',
+        m7b5: 'Tension: Half-Dim', dim7: 'Tension: Dim7', aug7: 'Tension: Aug7',
+        'maj7#11': 'Color: Lydian #11', '7#11': 'Tension: Lydian Dom', '7b13': 'Tension: Dom b13',
+        '7#9': 'Tension: Dom #9', '7b9': 'Tension: Dom b9', '7alt': 'Tension: Altered Dom',
+        maj: 'Color: Major Triad', min: 'Color: Minor Triad', root: 'Color: Unison/Octave'
       };
       return map[q] || 'Color: 7th';
     }
@@ -2365,18 +2171,10 @@
             if (totalBeats >= 2) {
               const splitA = Math.max(1, Math.floor(totalBeats / 2));
               const splitB = Math.max(1, totalBeats - splitA);
-              out.push({
-                root: curr.root,
-                quality: resQuality,
-                beats: splitA
-              });
+              out.push({ root: curr.root, quality: resQuality, beats: splitA });
               curr.beats = splitB;
             } else {
-              out.push({
-                root: curr.root,
-                quality: resQuality,
-                beats: 2
-              });
+              out.push({ root: curr.root, quality: resQuality, beats: 2 });
             }
           }
         }
@@ -2409,6 +2207,7 @@
       const resolvedTarget = resolveSensibleKeySpelling(toPc, activeScaleName, state.spellingMode);
       const preferSharps = resolvedTarget.preferSharps;
       const scale = SCALES[activeScaleName] || SCALES.major;
+      const tonicQuality = scale.qualities?.[0] || 'maj7';
 
       const startingChord = buildStartingKeyChord(resolvedFrom.rootLabel, activeScaleName, resolvedFrom.preferSharps);
       const normalizeModBeats = (b) => {
@@ -2417,11 +2216,7 @@
         if (num <= 4) return 4;
         return 4;
       };
-      const sourceTemplate = state.chords.map((c, i) => (
-        i === 0
-          ? { ...startingChord, beats: normalizeModBeats(c.beats) }
-          : { ...c, beats: normalizeModBeats(c.beats) }
-      ));
+      const sourceTemplate = state.chords.map((c) => ({ ...c, beats: normalizeModBeats(c.beats) }));
 
       const baseCount = targetBars && targetBars !== 'keep'
         ? Math.max(2, Math.min(MAX_BARS, Number(targetBars) || sourceTemplate.length))
@@ -2442,53 +2237,21 @@
           const degIdx = modDegOrder[i % modDegOrder.length] % scale.intervals.length;
           const startDegRoot = pcToNote((fromPc + scale.intervals[degIdx]) % 12, resolvedFrom.preferSharps);
           const startDegQual = scale.qualities[degIdx] || src.quality;
-          combinedChords.push({
-            root: startDegRoot,
-            quality: startDegQual,
-            beats: barBeats
-          });
+          combinedChords.push({ root: startDegRoot, quality: startDegQual, beats: barBeats });
         } else {
           const degIdx = modDegOrder[(i - splitIndex) % modDegOrder.length] % scale.intervals.length;
           const targetDegRoot = pcToNote((toPc + scale.intervals[degIdx]) % 12, preferSharps);
           const targetDegQual = scale.qualities[degIdx] || src.quality;
           const shiftedRoot = pcToNote((noteToPc(src.root) + shiftSemis) % 12, preferSharps);
           const prevAdded = combinedChords[i - 1];
-          const sameAsPrev = prevAdded &&
-            noteToPc(prevAdded.root) === noteToPc(shiftedRoot) &&
-            prevAdded.quality === targetDegQual;
+          const sameAsPrev = prevAdded && noteToPc(prevAdded.root) === noteToPc(shiftedRoot) && prevAdded.quality === targetDegQual;
 
-          const updated = {
-            root: sameAsPrev ? targetDegRoot : shiftedRoot,
-            quality: targetDegQual,
-            beats: barBeats
-          };
+          const updated = { root: sameAsPrev ? targetDegRoot : shiftedRoot, quality: targetDegQual, beats: barBeats };
           const slashBass = getEffectiveBassNote(src);
           if (slashBass && noteToPc(slashBass) !== noteToPc(updated.root)) {
             updated.bass = pcToNote((noteToPc(slashBass) + shiftSemis) % 12, preferSharps);
           }
           combinedChords.push(updated);
-        }
-      }
-
-      if (combinedChords.length >= 2) {
-        const finalIdx = combinedChords.length - 1;
-        const finalBeats = normalizeModBeats(combinedChords[finalIdx].beats);
-        const targetTonicQuality = scale.qualities?.[0] || 'maj7';
-        combinedChords[finalIdx] = {
-          root: resolvedTarget.rootLabel,
-          quality: targetTonicQuality,
-          beats: finalBeats
-        };
-
-        if (finalIdx >= 1) {
-          const penIdx = finalIdx - 1;
-          const domPc = (toPc + 7) % 12;
-          const penBeats = normalizeModBeats(combinedChords[penIdx].beats);
-          combinedChords[penIdx] = {
-            root: pcToNote(domPc, preferSharps),
-            quality: mode === 'chromatic' ? '7' : (scale.qualities?.[4] || '7'),
-            beats: penBeats
-          };
         }
       }
 
@@ -2511,6 +2274,22 @@
           beats: normalizeModBeats(combinedChords[prepIdx].beats)
         };
       }
+
+      if (combinedChords.length >= 2) {
+        const penIdx = combinedChords.length - 2;
+        const domPc = (toPc + 7) % 12;
+        combinedChords[penIdx] = {
+          root: pcToNote(domPc, preferSharps),
+          quality: '7',
+          beats: normalizeModBeats(combinedChords[penIdx].beats)
+        };
+      }
+      const lastIdx = combinedChords.length - 1;
+      combinedChords[lastIdx] = {
+        root: resolvedTarget.rootLabel,
+        quality: tonicQuality,
+        beats: normalizeModBeats(combinedChords[lastIdx].beats)
+      };
 
       if (vibePreset && vibePreset !== 'keep') {
         state.presetVibe = vibePreset;
@@ -2568,6 +2347,17 @@
       }
     }
 
+    function syncRangeSliderFills() {
+      document.querySelectorAll('input[type="range"]').forEach((slider) => {
+        const min = Number(slider.min ?? 0);
+        const max = Number(slider.max ?? 100);
+        const val = Number(slider.value ?? min);
+        const span = Math.max(0.0001, max - min);
+        const pct = Math.max(0, Math.min(100, ((val - min) / span) * 100));
+        slider.style.setProperty('--fill', `${pct}%`);
+      });
+    }
+
     function applyGradientIntensity(intensityVal) {
       const clamped = Math.max(0, Math.min(1.5, Number(intensityVal)));
       state.gradientIntensity = clamped;
@@ -2577,6 +2367,7 @@
       if (slider && Number(slider.value) !== Math.round(clamped * 100)) {
         slider.value = String(Math.round(clamped * 100));
       }
+      syncRangeSliderFills();
     }
 
     function syncPresetVibeDisplay() {
@@ -2634,10 +2425,6 @@
 
       syncPresetVibeDisplay();
       updateVoicePaletteFromProgression();
-    }
-
-    function chordColSatOrDefault(chordShift) {
-      return chordShift && typeof chordShift.sat === 'number' ? chordShift.sat : 74;
     }
 
     /**
@@ -2997,17 +2784,11 @@
         if (this.voiceFamily === 'strings' && prof) {
           this.filter.frequency.cancelScheduledValues(now);
           this.filter.frequency.setValueAtTime(Math.max(240, this.baseCutoff * 0.42), now);
-          this.filter.frequency.linearRampToValueAtTime(
-            Math.min(5400, this.baseCutoff * 1.15),
-            now + (prof.swellSec || 0.5)
-          );
+          this.filter.frequency.linearRampToValueAtTime(Math.min(5400, this.baseCutoff * 1.15), now + (prof.swellSec || 0.5));
         } else if (this.voiceFamily === 'brass' && prof) {
           this.filter.frequency.cancelScheduledValues(now);
           this.filter.frequency.setValueAtTime(Math.max(300, this.baseCutoff * 0.36), now);
-          this.filter.frequency.exponentialRampToValueAtTime(
-            Math.min(7600, this.baseCutoff * 1.65),
-            now + (prof.attackSec || 0.08) + 0.06
-          );
+          this.filter.frequency.exponentialRampToValueAtTime(Math.min(7600, this.baseCutoff * 1.65), now + (prof.attackSec || 0.08) + 0.06);
           this.filter.frequency.setTargetAtTime(this.baseCutoff * 1.08, now + (prof.swellSec || 0.24), 0.22);
         } else if (this.voiceFamily === 'organ' && prof) {
           this.filter.frequency.cancelScheduledValues(now);
@@ -3073,19 +2854,11 @@
           const v = this.voices[idx];
           if (!v) return;
           v.lastFreq = freq;
-          [
-            [v.oscA, rA],
-            [v.oscB, rB],
-            [v.oscC, rC],
-            [v.oscD, rD]
-          ].forEach(([osc, ratio]) => {
+          [[v.oscA, rA], [v.oscB, rB], [v.oscC, rC], [v.oscD, rD]].forEach(([osc, ratio]) => {
             osc.frequency.cancelScheduledValues(now);
             const targetFreq = freq * ratio;
-            if (glideMs <= 5) {
-              osc.frequency.setValueAtTime(targetFreq, now);
-            } else {
-              osc.frequency.exponentialRampToValueAtTime(targetFreq, now + glideSec);
-            }
+            if (glideMs <= 5) osc.frequency.setValueAtTime(targetFreq, now);
+            else osc.frequency.exponentialRampToValueAtTime(targetFreq, now + glideSec);
           });
         });
 
@@ -3240,6 +3013,7 @@
       applyEnharmonicSpellingToState();
       state.voicedChords = computeFiveVoiceProgression(state.chords);
       applyGradientTheme();
+      syncRangeSliderFills();
       const activeSeg = getChordSegmentAtBeat(state.currentBeat);
       updateTopHUD(activeSeg.chord);
       syncEditorControls();
@@ -3275,41 +3049,33 @@
       const theme = getActiveBackgroundTheme();
       const keyPc = noteToPc(state.key);
       const seedHueOffset = ((state.gradientSeed % 36) - 18);
-      const baseHue = (keyPc * 29 + seedHueOffset + 360) % 360;
+      const baseHue = ((theme.voiceHue !== undefined ? theme.voiceHue : 184) + keyPc * 7 + seedHueOffset + 360) % 360;
 
       const isDarkBg = Boolean(theme.isDark);
-      const sat = isDarkBg ? 66 : 61;
-      const light = isDarkBg ? 59 : 39;
+      const sat = isDarkBg ? 64 : 61;
+      const light = isDarkBg ? 58 : 39;
 
-      const hueOffsets = [0, 54, 152, 224];
+      const hueOffsets = [0, 46, 146, 214];
       const palette = hueOffsets.map((offset, idx) => {
         const h = (baseHue + offset) % 360;
-        const s = Math.min(72, sat + (idx % 2 === 0 ? 4 : -2));
+        const s = Math.min(68, sat + (idx % 2 === 0 ? 3 : -2));
         const l = isDarkBg
-          ? Math.min(65, light + (idx === 1 ? 3 : 0))
+          ? Math.min(64, light + (idx === 1 ? 3 : 0))
           : Math.max(33, Math.min(44, light + (idx === 1 ? 3 : 0)));
         return {
           stroke: `hsl(${h}, ${s}%, ${l}%)`,
-          glow: `hsla(${h}, ${Math.min(76, s + 5)}%, ${Math.min(60, l + 9)}%, 0.42)`,
+          glow: `hsla(${h}, ${Math.min(72, s + 4)}%, ${Math.min(58, l + 8)}%, 0.36)`,
           text: isDarkBg
-            ? `hsl(${h}, ${Math.min(74, s + 5)}%, 78%)`
+            ? `hsl(${h}, ${Math.min(70, s + 4)}%, 76%)`
             : `hsl(${h}, ${Math.min(70, s + 6)}%, ${Math.max(24, l - 12)}%)`
         };
       });
 
-      const bassHue = (baseHue + 168) % 360;
+      const bassHue = (baseHue + 180) % 360;
       palette.push(
         isDarkBg
-          ? {
-              stroke: `hsl(${bassHue}, 44%, 82%)`,
-              glow: `hsla(${bassHue}, 54%, 68%, 0.38)`,
-              text: `hsl(${bassHue}, 48%, 86%)`
-            }
-          : {
-              stroke: `hsl(${bassHue}, 22%, 19%)`,
-              glow: `hsla(${bassHue}, 28%, 28%, 0.28)`,
-              text: `hsl(${bassHue}, 22%, 19%)`
-            }
+          ? { stroke: `hsl(${bassHue}, 28%, 82%)`, glow: `hsla(${bassHue}, 38%, 70%, 0.32)`, text: `hsl(${bassHue}, 32%, 86%)` }
+          : { stroke: `hsl(${bassHue}, 22%, 19%)`, glow: `hsla(${bassHue}, 28%, 28%, 0.28)`, text: `hsl(${bassHue}, 22%, 19%)` }
       );
 
       return palette;
@@ -3373,47 +3139,20 @@
 
     function renderCanvasToContext(targetCtx, W, H, opts = {}) {
       const padX = opts.padX ?? 24;
-      const topPad = opts.topPad ?? 56;
-      const bottomPad = opts.bottomPad ?? 40;
-      const beatPos = opts.beatPos ?? state.currentBeat;
+      const topPad = opts.topPad ?? 52;
+      const bottomPad = opts.bottomPad ?? 36;
       const trackW = Math.max(40, W - padX * 2);
       const theme = getActiveBackgroundTheme();
       const gScale = state.gradientIntensity;
-      const totalBeats = Math.max(1, getTotalBeats());
-
-      const segments = [];
-      let segBeatCursor = 0;
-      state.chords.forEach((chord, idx) => {
-        const dur = Number(chord.beats || 4);
-        const startX = padX + (segBeatCursor / totalBeats) * trackW;
-        const segW = (dur / totalBeats) * trackW;
-        const endX = startX + segW;
-        segments.push({
-          idx,
-          chord,
-          dur,
-          startBeat: segBeatCursor,
-          endBeat: segBeatCursor + dur,
-          voices: state.voicedChords[idx] || [71, 67, 64, 60, 48],
-          startX,
-          endX,
-          segW
-        });
-        segBeatCursor += dur;
-      });
-
-      const currentSeg = segments.find((s) => beatPos >= s.startBeat && beatPos < s.endBeat)
-        || segments[segments.length - 1]
-        || { index: 0, chord: state.chords[0], startBeat: 0, duration: 4 };
-      const dynamicVoices = VOICE_PALETTE;
       const preferSharps = shouldUseSharps();
+      const beatPos = opts.beatPos ?? state.currentBeat;
 
-      const bgGrad = targetCtx.createLinearGradient(0, 0, W, H);
+      targetCtx.clearRect(0, 0, W, H);
+
+      const bgGrad = targetCtx.createLinearGradient(0, 0, W * 0.82, H);
       bgGrad.addColorStop(0, theme.bgTop);
       bgGrad.addColorStop(0.55, theme.bgMid || theme.bgTop);
       bgGrad.addColorStop(1, theme.bgBottom);
-      targetCtx.fillStyle = theme.bgBottom;
-      targetCtx.fillRect(0, 0, W, H);
       targetCtx.fillStyle = bgGrad;
       targetCtx.fillRect(0, 0, W, H);
 
@@ -3429,21 +3168,21 @@
       }
 
       const [g1x, g1y] = parsePosPct(theme.bloom1Pos, 0.24, 0.26);
-      const glowA = targetCtx.createRadialGradient(g1x, g1y, 10, g1x, g1y, Math.max(W, H) * 0.72);
+      const glowA = targetCtx.createRadialGradient(g1x, g1y, 10, g1x, g1y, Math.max(W, H) * 0.68);
       glowA.addColorStop(0, theme.bloom1 || theme.glow);
       glowA.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
-      targetCtx.globalAlpha = Math.min(1.5, 0.92 * gScale);
+      targetCtx.globalAlpha = Math.min(1.5, 0.85 * gScale);
       targetCtx.fillStyle = glowA;
       targetCtx.fillRect(0, 0, W, H);
       targetCtx.restore();
 
       const [g2x, g2y] = parsePosPct(theme.bloom2Pos, 0.80, 0.72);
-      const glowB = targetCtx.createRadialGradient(g2x, g2y, 10, g2x, g2y, Math.max(W, H) * 0.68);
+      const glowB = targetCtx.createRadialGradient(g2x, g2y, 10, g2x, g2y, Math.max(W, H) * 0.64);
       glowB.addColorStop(0, theme.bloom2 || theme.accentSoft);
       glowB.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
-      targetCtx.globalAlpha = Math.min(1.5, 0.85 * gScale);
+      targetCtx.globalAlpha = Math.min(1.5, 0.75 * gScale);
       targetCtx.fillStyle = glowB;
       targetCtx.fillRect(0, 0, W, H);
       targetCtx.restore();
@@ -3453,7 +3192,7 @@
       glowC.addColorStop(0, theme.bloom3 || theme.glow);
       glowC.addColorStop(1, 'rgba(0,0,0,0)');
       targetCtx.save();
-      targetCtx.globalAlpha = Math.min(1.5, 0.78 * gScale);
+      targetCtx.globalAlpha = Math.min(1.5, 0.7 * gScale);
       targetCtx.fillStyle = glowC;
       targetCtx.fillRect(0, 0, W, H);
       targetCtx.restore();
@@ -3475,10 +3214,28 @@
         targetCtx.stroke();
       }
 
-      segments.forEach((seg) => {
-        const { idx, chord, dur, startX, segW } = seg;
+      const totalBeats = Math.max(1, getTotalBeats());
+      let beatCursor = 0;
+      const segments = [];
+      const currentSeg = getChordSegmentAtBeat(beatPos);
+
+      state.chords.forEach((chord, idx) => {
+        const dur = Number(chord.beats || 4);
+        const startX = padX + (beatCursor / totalBeats) * trackW;
+        const segW = (dur / totalBeats) * trackW;
+        const endX = startX + segW;
         const isActive = idx === currentSeg.index;
         const isSelected = idx === state.selectedBarIndex;
+
+        segments.push({
+          idx,
+          chord,
+          dur,
+          voices: state.voicedChords[idx] || [71, 67, 64, 60, 48],
+          startX,
+          endX,
+          segW
+        });
 
         if (isSelected) {
           targetCtx.fillStyle = theme.isDark ? 'rgba(238, 242, 250, 0.035)' : 'rgba(31, 36, 43, 0.025)';
@@ -3508,10 +3265,10 @@
         const chordName = formatChordSymbol(chord);
         const roman = getRomanNumeral(chord);
 
-        targetCtx.font = isActive || isSelected ? '700 15px "Inter", sans-serif' : '500 15px "Inter", sans-serif';
+        targetCtx.font = isActive || isSelected ? '700 14px "Inter", sans-serif' : '500 14px "Inter", sans-serif';
         targetCtx.fillStyle = isActive ? theme.ink : labelInkIdle;
         targetCtx.textBaseline = 'top';
-        targetCtx.fillText(chordName, startX + 8, 12);
+        targetCtx.fillText(chordName, startX + 8, 11);
 
         targetCtx.font = '600 10px "JetBrains Mono", monospace';
         targetCtx.fillStyle = isActive ? theme.accent : subInkIdle;
@@ -3520,7 +3277,9 @@
           : segW > 65
             ? `#${idx + 1} \u2022 ${formatBeats(dur)}b`
             : `#${idx + 1}`;
-        targetCtx.fillText(subMeta, startX + 8, 31);
+        targetCtx.fillText(subMeta, startX + 8, 29);
+
+        beatCursor += dur;
       });
 
       const finalX = padX + trackW;
@@ -3642,8 +3401,8 @@
 
       for (let v = 0; v < 5; v++) {
         traceVoicePath(v);
-        targetCtx.strokeStyle = dynamicVoices[v]?.stroke || VOICE_PALETTE[v].stroke;
-        targetCtx.globalAlpha = 0.34;
+        targetCtx.strokeStyle = VOICE_PALETTE[v].stroke;
+        targetCtx.globalAlpha = 0.30;
         targetCtx.lineWidth = v === 4 ? 2.7 : 2.4;
         targetCtx.lineCap = 'round';
         targetCtx.lineJoin = 'round';
@@ -3660,21 +3419,20 @@
       for (let v = 0; v < 5; v++) {
         const iy = traceVoicePath(v);
         intersections.push(iy);
-        const vColor = dynamicVoices[v] || VOICE_PALETTE[v];
 
-        targetCtx.strokeStyle = vColor.glow;
-        targetCtx.globalAlpha = 0.38;
+        targetCtx.strokeStyle = VOICE_PALETTE[v].glow;
+        targetCtx.globalAlpha = 0.34;
         targetCtx.lineWidth = v === 4 ? 6.5 : 6.0;
         targetCtx.lineCap = 'round';
         targetCtx.lineJoin = 'round';
-        targetCtx.shadowColor = vColor.glow;
+        targetCtx.shadowColor = VOICE_PALETTE[v].glow;
         targetCtx.shadowBlur = 10;
         targetCtx.stroke();
 
-        targetCtx.strokeStyle = vColor.stroke;
+        targetCtx.strokeStyle = VOICE_PALETTE[v].stroke;
         targetCtx.globalAlpha = 1.0;
         targetCtx.lineWidth = v === 4 ? 3.2 : 3.0;
-        targetCtx.shadowColor = vColor.glow;
+        targetCtx.shadowColor = VOICE_PALETTE[v].glow;
         targetCtx.shadowBlur = 6;
         targetCtx.stroke();
       }
@@ -3708,7 +3466,7 @@
         const nodeY = intersections[v];
         if (nodeY === null || nodeY === undefined) continue;
 
-        const style = dynamicVoices[v] || VOICE_PALETTE[v];
+        const style = VOICE_PALETTE[v];
         const dir = sweepEval.directions[v];
         const dirArrow = dir > 0 ? ' \u2197' : dir < 0 ? ' \u2198' : '';
         const haloRadius = dir !== 0 ? 22 : 17;
@@ -3731,13 +3489,12 @@
         targetCtx.stroke();
         targetCtx.shadowBlur = 0;
 
-        const liveMidi = Math.round(sweepEval.midis[v]);
-        const pitchLabel = `${midiToNoteName(liveMidi, preferSharps)}${dirArrow}`;
+        const pitchLabel = `${midiToNoteName(Math.round(sweepEval.midis[v]), preferSharps)}${dirArrow}`;
         targetCtx.save();
-        targetCtx.font = '700 13px "Inter", sans-serif';
+        targetCtx.font = '700 12px "Inter", sans-serif';
         targetCtx.textBaseline = 'middle';
 
-        let badgeX = playheadX + 14;
+        let badgeX = playheadX + 13;
         const badgeY = nodeY;
 
         for (const prev of placedBadges) {
@@ -3753,7 +3510,7 @@
         const textW = targetCtx.measureText(pitchLabel).width;
         targetCtx.fillStyle = theme.surfaceStrong;
         targetCtx.beginPath();
-        targetCtx.roundRect(badgeX - 4, badgeY - 9, textW + 8, 18, 5);
+        targetCtx.roundRect(badgeX - 4, badgeY - 8.5, textW + 8, 17, 5);
         targetCtx.fill();
 
         targetCtx.fillStyle = style.text;
@@ -3765,7 +3522,7 @@
     function renderCanvas() {
       if (!ctx || !canvas || !canvasFrame || !canvasInnerTrack) return;
       const W = canvasInnerTrack.offsetWidth || canvasFrame.getBoundingClientRect().width || 600;
-      const H = canvasFrame.getBoundingClientRect().height || 380;
+      const H = canvasFrame.getBoundingClientRect().height || 290;
       renderCanvasToContext(ctx, W, H, { beatPos: state.currentBeat });
     }
 
@@ -4098,276 +3855,222 @@
       const barsSel = $('gen-bars') ? $('gen-bars').value : 'random';
 
       const scaleKeys = Object.keys(SCALES);
-      const scaleName = scaleSel === 'random'
-        ? (activePreset ? activePreset.scale : scaleKeys[Math.floor(Math.random() * scaleKeys.length)])
+      const chosenScale = scaleSel === 'random'
+        ? scaleKeys[Math.floor(Math.random() * scaleKeys.length)]
         : scaleSel;
 
-      let chosenPc;
-      let explicitPolicy = state.spellingMode;
+      const chosenKey = keySel === 'random'
+        ? SHARP_NOTES[Math.floor(Math.random() * 12)]
+        : keySel;
 
-      if (keySel === 'random') {
-        chosenPc = activePreset ? noteToPc(activePreset.key) : Math.floor(Math.random() * 12);
-      } else {
-        chosenPc = noteToPc(keySel);
-        if (keySel.includes('/') && state.spellingMode === 'smart') {
-          explicitPolicy = 'flats';
-        }
-      }
-
-      const resolvedKey = resolveSensibleKeySpelling(chosenPc, scaleName, explicitPolicy);
-      const keyRoot = resolvedKey.rootLabel;
+      const resolvedKey = resolveSensibleKeySpelling(noteToPc(chosenKey), chosenScale, state.spellingMode);
       const preferSharps = resolvedKey.preferSharps;
+      const keyPc = noteToPc(resolvedKey.rootLabel);
+      const scale = SCALES[chosenScale] || SCALES.major;
 
-      const styleKeys = [
-        'sacred_chorale', 'vocal_chorale', 'cathedral_chorale', 'velvet_chorale',
-        'neosoul_jazz', 'motown_rnb', 'synthwave', 'cinematic', 'indie_lofi', 'pop_anthem', 'dark_suspense'
-      ];
-      const presetToStyleMap = {
-        eb_dorian_chorale: 'sacred_chorale', jazz_classic: 'neosoul_jazz', slash_bass_walk: 'neosoul_jazz',
-        extended_journey: 'neosoul_jazz', epic_24_suite: 'cinematic', held_cadence: 'neosoul_jazz',
-        neo_soul: 'neosoul_jazz', synthwave_outrun: 'synthwave', cinematic_sad: 'cinematic',
-        indie_lofi: 'indie_lofi', dark_suspense: 'dark_suspense', cadence_authentic_pac: 'sacred_chorale',
-        cadence_authentic_iac: 'vocal_chorale', cadence_plagal: 'cathedral_chorale', cadence_minor_plagal: 'cinematic',
-        cadence_half: 'velvet_chorale', cadence_deceptive: 'neosoul_jazz', cadence_phrygian_half: 'dark_suspense',
-        cadence_andalusian: 'dark_suspense', cadence_backdoor: 'neosoul_jazz'
-      };
-      const style = styleSel === 'random'
-        ? (activePreset && presetToStyleMap[activePresetKey] ? presetToStyleMap[activePresetKey] : styleKeys[Math.floor(Math.random() * styleKeys.length)])
+      const allStyleKeys = Object.keys(VIBE_LABELS);
+      const chosenStyle = styleSel === 'random'
+        ? allStyleKeys[Math.floor(Math.random() * allStyleKeys.length)]
         : styleSel;
 
-      state.styleVibe = style;
-      state.modulationLabel = null;
-      state.gradientSeed = Math.floor(Math.random() * 1000000000) + 1;
-
-      if (!state.tempoPinned) {
-        if (activePreset && activePreset.bpm) {
-          const jitter = Math.floor(Math.random() * 9) - 4;
-          state.bpm = Math.max(48, Math.min(152, activePreset.bpm + jitter));
-        } else {
-          const styleTempoRanges = {
-            sacred_chorale: [60, 80], vocal_chorale: [66, 88], cathedral_chorale: [54, 74], velvet_chorale: [62, 82],
-            neosoul_jazz: [68, 96], motown_rnb: [92, 126], synthwave: [88, 126], cinematic: [58, 84],
-            indie_lofi: [66, 88], pop_anthem: [94, 132], dark_suspense: [62, 98]
-          };
-          const [minBpm, maxBpm] = styleTempoRanges[style] || [64, 124];
-          state.bpm = Math.floor(minBpm + Math.random() * (maxBpm - minBpm + 1));
-        }
-        if ($('slider-bpm')) $('slider-bpm').value = String(state.bpm);
-        setText('val-bpm', state.bpm);
-      }
-
-      const randomBarChoices = [4, 6, 8, 12, 16, 20, 24];
-      const targetBarCount = barsSel === 'random'
-        ? (activePreset ? activePreset.chords.length : randomBarChoices[Math.floor(Math.random() * randomBarChoices.length)])
+      const barChoices = [4, 8, 12, 16, 24, 32, 48, 64];
+      const chosenBarCount = barsSel === 'random'
+        ? barChoices[Math.floor(Math.random() * barChoices.length)]
         : Math.max(2, Math.min(MAX_BARS, Number(barsSel) || 8));
 
-      state.key = keyRoot;
-      state.scale = scaleName;
+      const choraleTimbres = ['french_horn_chorale', 'vocal_chorale', 'cathedral_chorale', 'velvet_chorale'];
+      const chosenTimbre = CHORALE_VIBE_KEYS.has(chosenStyle)
+        ? choraleTimbres[Math.floor(Math.random() * choraleTimbres.length)]
+        : null;
 
-      const keyPc = noteToPc(keyRoot);
-      const scale = SCALES[scaleName] || SCALES.major;
-
-      if (activePreset && activePreset.chords && activePreset.chords.length > 0) {
-        const presetRootPc = noteToPc(activePreset.key || 'C');
-        const transposeSemis = ((keyPc - presetRootPc) + 12) % 12;
-        const template = activePreset.chords;
-        const isMinorMode = ['minor', 'dorian', 'harmonic_minor'].includes(scaleName);
-        const generatedFromPreset = [];
-        const altDegrees = [0, 3, 4, 5, 1, 2];
-
-        for (let i = 0; i < targetBarCount; i++) {
-          const tpl = template[i % template.length];
-          const isFinalCadenceBar = i === targetBarCount - 1;
-          const isPenultimateCadenceBar = i === targetBarCount - 2;
-          const isCadenceAnchor = isFinalCadenceBar || isPenultimateCadenceBar;
-
-          let newRootPc = (noteToPc(tpl.root) + transposeSemis) % 12;
-          let quality = tpl.quality;
-
-          const prev1 = generatedFromPreset[i - 1];
-          const prev2 = generatedFromPreset[i - 2];
-          const repeatsPrev1 = prev1 && noteToPc(prev1.root) === newRootPc && prev1.quality === quality;
-          const repeatsPrev2 = prev2 && noteToPc(prev2.root) === newRootPc && prev2.quality === quality;
-
-          if (!isFinalCadenceBar && (repeatsPrev1 || repeatsPrev2)) {
-            const pickDeg = altDegrees[(i + 1) % altDegrees.length] % scale.intervals.length;
-            newRootPc = (keyPc + scale.intervals[pickDeg]) % 12;
-            quality = scale.qualities[pickDeg] || quality;
-          }
-
-          const newRoot = pcToNote(newRootPc, preferSharps);
-
-          if (scaleSel !== 'random' && newRootPc === keyPc) {
-            if (isMinorMode && quality === 'maj') quality = 'min';
-            else if (isMinorMode && ['maj7', 'maj9'].includes(quality)) quality = 'm7';
-            else if (!isMinorMode && quality === 'min') quality = 'maj';
-            else if (!isMinorMode && ['m7', 'm9'].includes(quality)) quality = 'maj7';
-          }
-
-          if (!isCadenceAnchor && Math.random() < 0.22) {
-            const subtleExtensions = {
-              maj: ['maj', 'add9', 'maj7'],
-              min: ['min', 'm7'],
-              maj7: ['maj7', 'maj9', '6/9'],
-              m7: ['m7', 'm9'],
-              '7': ['7', '13', 'sus4']
-            };
-            const alts = subtleExtensions[quality];
-            if (alts) quality = alts[Math.floor(Math.random() * alts.length)];
-          }
-
-          const chordObj = { root: newRoot, quality, beats: Number(tpl.beats || 4) };
-          if (tpl.bass && tpl.bass !== 'root') {
-            const newBassPc = (noteToPc(tpl.bass) + transposeSemis) % 12;
-            const newBass = pcToNote(newBassPc, preferSharps);
-            if (noteToPc(newBass) !== newRootPc) chordObj.bass = newBass;
-          }
-
-          generatedFromPreset.push(chordObj);
-        }
-
-        state.chords = generatedFromPreset;
-        state.selectedBarIndex = 0;
-        state.currentBeat = 0;
-        state.playingBarIndex = 0;
-        if (canvasScrollContainer) canvasScrollContainer.scrollLeft = 0;
-
-        recomputeAll();
-        if (state.isPlaying) triggerBarPlayback(getChordSegmentAtBeat(0));
-        else auditionBar(0);
-
-        const presetTitle = $('preset-select')?.selectedOptions[0]?.text.split(' (')[0] || 'Preset';
-        showToast(`${presetTitle} in ${keyRoot} ${scale.label} @ ${state.bpm} BPM`);
-        return;
+      let chosenBpm = state.bpm;
+      if (!state.tempoPinned) {
+        const styleBpmRanges = {
+          sacred_chorale: [62, 76], vocal_chorale: [64, 78], cathedral_chorale: [56, 72], velvet_chorale: [64, 80],
+          warm_nostalgic: [68, 86], bright_uplifting: [84, 114], melancholic_wistful: [60, 78],
+          dark_cinematic: [62, 82], dreamy_ethereal: [68, 92], tense_dramatic: [76, 108],
+          soulful_groovy: [72, 94], motown_rnb: [88, 116], synthwave: [92, 124],
+          cinematic: [62, 84], indie_lofi: [66, 86], pop_anthem: [94, 122],
+          dark_suspense: [70, 96], gospel_lift: [74, 102], bossa_nova: [84, 108]
+        };
+        const range = styleBpmRanges[chosenStyle] || [68, 106];
+        chosenBpm = Math.floor(range[0] + Math.random() * (range[1] - range[0] + 1));
       }
 
       const stylePatterns = {
-        sacred_chorale:    [[0, 3, 4, 0], [0, 5, 3, 4], [3, 1, 4, 0], [0, 4, 5, 3]],
-        vocal_chorale:     [[0, 5, 1, 4], [3, 2, 1, 0], [0, 3, 5, 4], [5, 3, 0, 4]],
-        cathedral_chorale: [[0, 3, 5, 4], [5, 0, 3, 4], [0, 1, 5, 4], [3, 5, 1, 4]],
-        velvet_chorale:    [[0, 2, 5, 3], [5, 3, 1, 4], [0, 3, 2, 5], [3, 1, 4, 0]],
-        neosoul_jazz:      [[1, 4, 0, 5], [0, 5, 1, 4], [3, 2, 1, 0], [1, 4, 2, 5]],
-        motown_rnb:        [[0, 3, 4, 0], [0, 5, 1, 4], [3, 4, 2, 5], [5, 1, 4, 0]],
-        synthwave:         [[5, 3, 0, 4], [0, 4, 5, 3], [5, 4, 3, 4], [0, 2, 5, 3]],
-        cinematic:         [[0, 5, 3, 4], [5, 3, 1, 4], [0, 3, 5, 4], [3, 0, 5, 4]],
-        indie_lofi:        [[3, 2, 1, 0], [0, 2, 3, 1], [3, 0, 2, 1], [1, 3, 0, 2]],
-        pop_anthem:        [[0, 4, 5, 3], [0, 5, 3, 4], [5, 3, 0, 4], [3, 0, 4, 5]],
-        dark_suspense:     [[0, 5, 6, 4], [0, 1, 6, 4], [0, 3, 6, 4], [5, 6, 0, 4]],
-        gospel_lift:       [[0, 3, 1, 4], [3, 4, 2, 5], [0, 1, 3, 4], [5, 3, 4, 0]],
-        bossa_nova:        [[0, 1, 4, 0], [3, 6, 2, 5], [1, 4, 0, 3], [5, 1, 4, 0]]
+        sacred_chorale: [0, 3, 4, 0, 5, 1, 4, 0],
+        vocal_chorale: [0, 5, 3, 4, 2, 5, 1, 4],
+        cathedral_chorale: [0, 4, 5, 3, 1, 4, 3, 0],
+        velvet_chorale: [0, 3, 5, 4, 2, 5, 3, 4],
+        warm_nostalgic: [0, 5, 3, 4, 0, 5, 1, 4],
+        bright_uplifting: [0, 4, 5, 3, 0, 3, 4, 5],
+        melancholic_wistful: [0, 5, 3, 4, 5, 3, 1, 4],
+        dark_cinematic: [0, 5, 6, 4, 0, 3, 5, 4],
+        dreamy_ethereal: [0, 3, 5, 4, 2, 3, 1, 4],
+        tense_dramatic: [0, 6, 3, 4, 1, 6, 5, 4],
+        soulful_groovy: [1, 4, 0, 5, 1, 4, 2, 5],
+        motown_rnb: [0, 5, 1, 4, 0, 2, 5, 4],
+        synthwave: [0, 5, 3, 4],
+        cinematic: [0, 5, 3, 4],
+        indie_lofi: [3, 2, 1, 0],
+        pop_anthem: [0, 4, 5, 3],
+        dark_suspense: [0, 5, 6, 4],
+        gospel_lift: [0, 3, 5, 4],
+        bossa_nova: [1, 4, 2, 5]
       };
 
-      const isChoraleStyle = style.endsWith('_chorale');
-      const durationPools = isChoraleStyle
-        ? [[4, 4, 4, 4], [4, 2, 2, 4], [4, 4, 2, 2]]
-        : [[4, 4, 4, 4], [2, 2, 4, 8], [4, 3, 5, 4], [6, 2, 4, 4]];
+      const basePattern = stylePatterns[chosenStyle] || [0, 5, 3, 4];
+      const generated = [];
 
-      const generatedChords = [];
-      const pool = stylePatterns[style] || stylePatterns.neosoul_jazz;
+      const buildScaleBar = (degIdx, beats, allowSlash = false, isFinalBar = false) => {
+        const safeIdx = ((degIdx % scale.intervals.length) + scale.intervals.length) % scale.intervals.length;
+        const pc = (keyPc + scale.intervals[safeIdx]) % 12;
+        const rootNote = pcToNote(pc, preferSharps);
+        let quality = scale.qualities[safeIdx] || 'maj7';
 
-      while (generatedChords.length < Math.max(1, targetBarCount - 1)) {
-        const chosenDegrees = pool[Math.floor(Math.random() * pool.length)];
-        const chosenDurations = durationPools[Math.floor(Math.random() * durationPools.length)];
+        if (isFinalBar) {
+          quality = 'root';
+        } else if (chosenStyle === 'sacred_chorale' || chosenStyle === 'cathedral_chorale') {
+          quality = safeIdx === 0 || safeIdx === 3 ? 'maj' : (quality.startsWith('m') && !quality.startsWith('maj') ? 'min' : 'maj');
+        } else if (chosenStyle === 'soulful_groovy' || chosenStyle === 'motown_rnb') {
+          if (safeIdx === 4) quality = '13';
+          else if (safeIdx === 0 || safeIdx === 3) quality = 'maj9';
+          else if (quality.startsWith('m') && !quality.startsWith('maj')) quality = 'm9';
+        } else if (chosenStyle === 'dreamy_ethereal') {
+          if (safeIdx === 0 || safeIdx === 3) quality = 'maj9';
+          else if (safeIdx === 4) quality = 'sus4';
+        }
 
-        for (let i = 0; i < chosenDegrees.length && generatedChords.length < targetBarCount - 1; i++) {
-          let deg = chosenDegrees[i] % scale.intervals.length;
-          let degPc = (keyPc + scale.intervals[deg]) % 12;
-          let quality = scale.qualities[deg] || 'maj7';
+        const bar = { root: rootNote, quality, beats };
+        if (!isFinalBar && allowSlash && scale.intervals.length >= 3 && Math.random() < 0.25) {
+          const thirdIdx = (safeIdx + 2) % scale.intervals.length;
+          const bassPc = (keyPc + scale.intervals[thirdIdx]) % 12;
+          if (bassPc !== pc) bar.bass = pcToNote(bassPc, preferSharps);
+        }
+        return bar;
+      };
 
-          const prevA = generatedChords[generatedChords.length - 1];
-          const prevB = generatedChords[generatedChords.length - 2];
-          if (
-            (prevA && noteToPc(prevA.root) === degPc && prevA.quality === quality) ||
-            (prevB && noteToPc(prevB.root) === degPc && prevB.quality === quality)
-          ) {
-            const altCandidates = [0, 1, 2, 3, 4, 5, 6]
-              .map((d) => d % scale.intervals.length)
-              .filter((d) => {
-                const candidatePc = (keyPc + scale.intervals[d]) % 12;
-                const candidateQual = scale.qualities[d] || 'maj7';
-                return !(
-                  (prevA && noteToPc(prevA.root) === candidatePc && prevA.quality === candidateQual) ||
-                  (prevB && noteToPc(prevB.root) === candidatePc && prevB.quality === candidateQual)
-                );
-              });
-            if (altCandidates.length > 0) {
-              deg = altCandidates[Math.floor(Math.random() * altCandidates.length)];
-              degPc = (keyPc + scale.intervals[deg]) % 12;
-              quality = scale.qualities[deg] || 'maj7';
-            }
+      const phraseLength = 4;
+      const numPhrases = Math.ceil(chosenBarCount / phraseLength);
+
+      for (let p = 0; p < numPhrases; p++) {
+        for (let step = 0; step < phraseLength; step++) {
+          if (generated.length >= chosenBarCount) break;
+          const isOverallFinal = generated.length === chosenBarCount - 1;
+          const isPhraseEnd = step === phraseLength - 1;
+
+          let degIdx;
+          if (isOverallFinal) {
+            degIdx = 0;
+          } else if (isPhraseEnd && p % 2 === 1) {
+            degIdx = 0;
+          } else if (isPhraseEnd) {
+            degIdx = Math.min(4, scale.intervals.length - 1);
+          } else {
+            const patVal = basePattern[(p * phraseLength + step) % basePattern.length];
+            degIdx = patVal % scale.intervals.length;
           }
 
-          const rootNote = pcToNote(degPc, preferSharps);
-
-          if (isChoraleStyle) {
-            if (quality.startsWith('m') && !quality.startsWith('maj')) quality = 'min';
-            else if (quality.includes('7') || quality.includes('9') || quality.includes('13')) quality = 'maj';
-          } else if (style === 'neosoul_jazz' && Math.random() < 0.45) {
-            if (quality === 'maj7') quality = Math.random() < 0.5 ? 'maj9' : '6/9';
-            if (quality === 'm7') quality = 'm9';
-            if (quality === '7') quality = '13';
-          } else if (style === 'synthwave' && Math.random() < 0.4) {
-            if (quality === 'maj7') quality = 'add9';
-            if (quality === '7') quality = 'sus4';
+          let beats = 4;
+          if (!isOverallFinal && chosenBarCount >= 8 && Math.random() < 0.14) {
+            const durPool = [2, 4, 4, 6];
+            beats = durPool[Math.floor(Math.random() * durPool.length)];
           }
 
-          const chordObj = {
-            root: rootNote,
-            quality,
-            beats: chosenDurations[i % chosenDurations.length]
-          };
-
-          const canUseSlash = !isChoraleStyle || style === 'vocal_chorale';
-          if (canUseSlash && Math.random() < 0.25) {
-            const thirdInterval = (quality.startsWith('m') && !quality.startsWith('maj')) ? 3 : 4;
-            const bassPc = (degPc + thirdInterval) % 12;
-            chordObj.bass = pcToNote(bassPc, preferSharps);
-          }
-
-          generatedChords.push(chordObj);
+          generated.push(buildScaleBar(degIdx, beats, true, isOverallFinal));
         }
       }
 
-      if (targetBarCount >= 2 && !isChoraleStyle) {
-        const penIdx = generatedChords.length - 1;
-        const domIdx = Math.min(4, scale.intervals.length - 1);
-        const domPc = (keyPc + scale.intervals[domIdx]) % 12;
-        generatedChords[penIdx] = {
-          root: pcToNote(domPc, preferSharps),
-          quality: scale.qualities[domIdx] || '7',
-          beats: generatedChords[penIdx]?.beats || 4
-        };
-      }
-
-      const finalBeats = isChoraleStyle
-        ? 4
-        : (durationPools[Math.floor(Math.random() * durationPools.length)][0] || 4);
-      generatedChords.push({
-        root: keyRoot,
-        quality: 'root',
-        beats: finalBeats
-      });
-
-      state.chords = enforceResolutionBeforeUnisons(generatedChords, scaleName);
+      state.key = resolvedKey.rootLabel;
+      state.scale = chosenScale;
+      state.styleVibe = chosenStyle;
+      state.modulationLabel = null;
+      state.bpm = chosenBpm;
+      state.chords = enforceResolutionBeforeUnisons(generated.slice(0, chosenBarCount), chosenScale);
       state.selectedBarIndex = 0;
       state.currentBeat = 0;
       state.playingBarIndex = 0;
-      if (canvasScrollContainer) canvasScrollContainer.scrollLeft = 0;
+
+      if ($('gen-scale')) $('gen-scale').value = chosenScale;
+      if ($('slider-bpm')) $('slider-bpm').value = String(chosenBpm);
+      setText('val-bpm', chosenBpm);
+      syncRangeSliderFills();
+
+      if (chosenTimbre) {
+        synth.applyTimbre(chosenTimbre);
+        if ($('timbre-select')) {
+          $('timbre-select').value = chosenTimbre;
+          const opt = $('timbre-select').selectedOptions[0];
+          if (opt) setText('canvas-timbre-tag', opt.text.toUpperCase());
+        }
+      }
 
       recomputeAll();
       if (state.isPlaying) triggerBarPlayback(getChordSegmentAtBeat(0));
       else auditionBar(0);
 
-      const styleTitle = VIBE_LABELS[style] || style.replace('_', ' ');
-      showToast(`${keyRoot} ${scale.label} \u2022 ${styleTitle} (${state.chords.length}b @ ${state.bpm} BPM)`);
+      showToast(`${resolvedKey.rootLabel} ${scale.label} \u2022 ${VIBE_LABELS[chosenStyle] || chosenStyle} (${state.chords.length}b, ${chosenBpm} BPM)`);
     }
 
     /**
      * ============================================================================
-     * 9. STANDARD MIDI FILE (.MID) EXPORTER & IMPORTER
+     * 9. BAR EDITING, MIDI IMPORT/EXPORT & 9:16 TIKTOK MP4 VIDEO EXPORT
      * ============================================================================
      */
-    function writeVlq(value) {
+    function addBar() {
+      if (state.chords.length >= MAX_BARS) {
+        showToast(`Maximum ${MAX_BARS} bars reached`);
+        return;
+      }
+      const prev = state.chords[state.chords.length - 1] || { root: state.key, quality: 'maj7', beats: 4 };
+      state.chords.push({ root: prev.root, quality: prev.quality, beats: Number(prev.beats || 4) });
+      state.selectedBarIndex = state.chords.length - 1;
+      recomputeAll();
+      auditionBar(state.selectedBarIndex);
+    }
+
+    function duplicateSelectedBar() {
+      if (state.chords.length >= MAX_BARS) {
+        showToast(`Maximum ${MAX_BARS} bars reached`);
+        return;
+      }
+      const src = state.chords[state.selectedBarIndex];
+      if (!src) return;
+      const copy = { ...src };
+      state.chords.splice(state.selectedBarIndex + 1, 0, copy);
+      state.selectedBarIndex += 1;
+      recomputeAll();
+      auditionBar(state.selectedBarIndex);
+    }
+
+    function removeSelectedBar() {
+      if (state.chords.length <= 1) {
+        showToast('Keep at least 1 bar');
+        return;
+      }
+      state.chords.splice(state.selectedBarIndex, 1);
+      if (state.selectedBarIndex >= state.chords.length) {
+        state.selectedBarIndex = state.chords.length - 1;
+      }
+      if (state.currentBeat >= getTotalBeats()) {
+        state.currentBeat = Math.max(0, getTotalBeats() - 4);
+      }
+      recomputeAll();
+      auditionBar(state.selectedBarIndex);
+    }
+
+    function moveSelectedBar(delta) {
+      const fromIdx = state.selectedBarIndex;
+      const toIdx = fromIdx + delta;
+      if (toIdx < 0 || toIdx >= state.chords.length) return;
+      const [item] = state.chords.splice(fromIdx, 1);
+      state.chords.splice(toIdx, 0, item);
+      state.selectedBarIndex = toIdx;
+      recomputeAll();
+      auditionBar(toIdx);
+    }
+
+    function encodeVlq(value) {
       let v = Math.max(0, Math.floor(value));
       const bytes = [v & 0x7f];
       v >>= 7;
@@ -4378,249 +4081,226 @@
       return bytes;
     }
 
-    function buildStandardMidiBytes(chords, voicedChords, bpm, keyRoot, scaleName) {
+    function buildStandardMidiBytes() {
       const ppq = 480;
-      const trackEvents = [];
+      const usPerQuarter = Math.round(60000000 / Math.max(20, state.bpm));
+      const voiceNames = ['V1 (Soprano)', 'V2 (Alto)', 'V3 (Tenor)', 'V4 (Lower)', 'Bass'];
 
-      const tempoName = `${keyRoot} ${SCALES[scaleName]?.label || scaleName}`;
-      const nameBytes = Array.from(new TextEncoder().encode(`Harmonia - ${tempoName}`));
-      trackEvents.push({ tick: 0, bytes: [0xff, 0x03, ...writeVlq(nameBytes.length), ...nameBytes] });
+      function buildTrackChunk(events) {
+        events.sort((a, b) => (a.tick !== b.tick ? a.tick - b.tick : a.order - b.order));
+        const body = [];
+        let lastTick = 0;
+        events.forEach((ev) => {
+          const delta = Math.max(0, ev.tick - lastTick);
+          lastTick = ev.tick;
+          body.push(...encodeVlq(delta), ...ev.bytes);
+        });
+        body.push(0x00, 0xff, 0x2f, 0x00);
 
-      const mpqn = Math.max(1, Math.round(60000000 / Math.max(20, Math.min(300, bpm || 74))));
-      trackEvents.push({
-        tick: 0,
-        bytes: [0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff]
-      });
+        const len = body.length;
+        return [
+          0x4d, 0x54, 0x72, 0x6b,
+          (len >>> 24) & 0xff, (len >>> 16) & 0xff, (len >>> 8) & 0xff, len & 0xff,
+          ...body
+        ];
+      }
 
-      trackEvents.push({ tick: 0, bytes: [0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08] });
+      const tempoEvents = [
+        {
+          tick: 0,
+          order: 0,
+          bytes: [
+            0xff, 0x51, 0x03,
+            (usPerQuarter >>> 16) & 0xff,
+            (usPerQuarter >>> 8) & 0xff,
+            usPerQuarter & 0xff
+          ]
+        }
+      ];
 
-      let cursorTick = 0;
-      chords.forEach((chord, idx) => {
+      const voiceEventLists = [[], [], [], [], []];
+      let tickCursor = 0;
+
+      state.chords.forEach((chord, idx) => {
         const durBeats = Math.max(0.25, Number(chord.beats || 4));
         const durTicks = Math.max(1, Math.round(durBeats * ppq));
-        const voices = voicedChords[idx] || [71, 67, 64, 60, 48];
+        const voices = state.voicedChords[idx] || [71, 67, 64, 60, 48];
 
-        const dedupVoices = [];
-        voices.forEach((m, vIdx) => {
-          const noteNum = Math.max(21, Math.min(108, Math.round(m)));
-          if (!dedupVoices.some((item) => item.note === noteNum)) {
-            dedupVoices.push({ note: noteNum, vel: vIdx === 4 ? 96 : 84 });
-          }
-        });
-
-        dedupVoices.forEach((vn) => {
-          trackEvents.push({ tick: cursorTick, bytes: [0x90, vn.note, vn.vel] });
-        });
-        dedupVoices.forEach((vn) => {
-          trackEvents.push({ tick: cursorTick + durTicks, bytes: [0x80, vn.note, 0x00] });
-        });
-
-        cursorTick += durTicks;
+        for (let v = 0; v < 5; v++) {
+          const midiNote = Math.max(12, Math.min(120, Math.round(voices[v])));
+          const ch = v % 16;
+          const vel = v === 4 ? 96 : 84;
+          voiceEventLists[v].push({
+            tick: tickCursor,
+            order: 1,
+            bytes: [0x90 | ch, midiNote, vel]
+          });
+          voiceEventLists[v].push({
+            tick: tickCursor + durTicks,
+            order: 0,
+            bytes: [0x80 | ch, midiNote, 0]
+          });
+        }
+        tickCursor += durTicks;
       });
 
-      trackEvents.push({ tick: cursorTick, bytes: [0xff, 0x2f, 0x00] });
-      trackEvents.sort((a, b) => a.tick - b.tick);
-
-      const trackData = [];
-      let prevTick = 0;
-      trackEvents.forEach((ev) => {
-        const delta = Math.max(0, ev.tick - prevTick);
-        prevTick = ev.tick;
-        trackData.push(...writeVlq(delta), ...ev.bytes);
-      });
-
-      const headerChunk = [
+      const chunks = [
         0x4d, 0x54, 0x68, 0x64,
         0x00, 0x00, 0x00, 0x06,
-        0x00, 0x00,
         0x00, 0x01,
-        (ppq >> 8) & 0xff, ppq & 0xff
+        0x00, 0x06,
+        (ppq >>> 8) & 0xff, ppq & 0xff,
+        ...buildTrackChunk(tempoEvents)
       ];
 
-      const tLen = trackData.length;
-      const trackChunk = [
-        0x4d, 0x54, 0x72, 0x6b,
-        (tLen >> 24) & 0xff, (tLen >> 16) & 0xff, (tLen >> 8) & 0xff, tLen & 0xff,
-        ...trackData
-      ];
+      for (let v = 0; v < 5; v++) {
+        const nameBytes = Array.from(voiceNames[v]).map(ch => ch.charCodeAt(0) & 0x7f);
+        const namedEvents = [
+          { tick: 0, order: -1, bytes: [0xff, 0x03, nameBytes.length, ...nameBytes] },
+          ...voiceEventLists[v]
+        ];
+        chunks.push(...buildTrackChunk(namedEvents));
+      }
 
-      return new Uint8Array([...headerChunk, ...trackChunk]);
+      return new Uint8Array(chunks);
     }
 
-    function exportProgressionMidi() {
+    function exportMidiFile() {
       try {
-        if (!Array.isArray(state.chords) || state.chords.length === 0) {
-          showToast('No progression bars to export');
-          return;
-        }
-        const voiced = state.voicedChords && state.voicedChords.length === state.chords.length
-          ? state.voicedChords
-          : computeFiveVoiceProgression(state.chords);
-
-        const midiBytes = buildStandardMidiBytes(state.chords, voiced, state.bpm, state.key, state.scale);
-        const blob = new Blob([midiBytes], { type: 'audio/midi' });
+        const bytes = buildStandardMidiBytes();
+        const blob = new Blob([bytes], { type: 'audio/midi' });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const safeKey = String(state.key || 'C').replace(/[^a-zA-Z0-9#b]/g, '');
-        link.href = url;
-        link.download = `harmonia-${safeKey}-${state.scale}-${state.bpm}bpm.mid`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        const a = document.createElement('a');
+        const safeKey = state.key.replace(/[^a-zA-Z0-9#b]/g, '');
+        a.href = url;
+        a.download = `harmonia-${safeKey}-${state.scale}-${state.chords.length}bars.mid`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast(`Exported ${state.chords.length}-bar MIDI (${link.download})`);
+        showToast(`Exported MIDI (${state.chords.length} bars, 5 voices)`);
       } catch (_err) {
         showToast('MIDI export failed');
       }
     }
 
-    function readVarLen(bytes, pos) {
-      let val = 0;
-      let i = pos;
-      while (i < bytes.length) {
-        const b = bytes[i++];
-        val = (val << 7) | (b & 0x7f);
-        if ((b & 0x80) === 0) break;
-      }
-      return { value: val, nextPos: i };
-    }
+    function parseStandardMidiToProgression(arrayBuffer) {
+      const data = new Uint8Array(arrayBuffer);
+      let pos = 0;
+      const readStr = (n) => {
+        let s = '';
+        for (let i = 0; i < n && pos < data.length; i++) s += String.fromCharCode(data[pos++]);
+        return s;
+      };
+      const readU32 = () => {
+        const v = ((data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3]) >>> 0;
+        pos += 4;
+        return v;
+      };
+      const readU16 = () => {
+        const v = ((data[pos] << 8) | data[pos + 1]) & 0xffff;
+        pos += 2;
+        return v;
+      };
+      const readVarLen = () => {
+        let val = 0;
+        while (pos < data.length) {
+          const b = data[pos++];
+          val = (val << 7) | (b & 0x7f);
+          if ((b & 0x80) === 0) break;
+        }
+        return val;
+      };
 
-    function parseStandardMidiFile(arrayBuffer) {
-      const bytes = new Uint8Array(arrayBuffer);
-      if (bytes.length < 14) throw new Error('Invalid MIDI file');
-
-      const readStr = (offset, len) => String.fromCharCode(...bytes.slice(offset, offset + len));
-      const readU16 = (offset) => (bytes[offset] << 8) | bytes[offset + 1];
-      const readU32 = (offset) => (
-        ((bytes[offset] << 24) >>> 0) |
-        (bytes[offset + 1] << 16) |
-        (bytes[offset + 2] << 8) |
-        bytes[offset + 3]
-      );
-
-      if (readStr(0, 4) !== 'MThd') throw new Error('Missing MThd header');
-      const numTracks = readU16(10);
-      const division = readU16(12);
+      if (readStr(4) !== 'MThd') throw new Error('Invalid MIDI header');
+      const hdrLen = readU32();
+      readU16();
+      const numTracks = readU16();
+      const division = readU16();
       const ppq = (division & 0x8000) ? 480 : Math.max(1, division);
+      pos += Math.max(0, hdrLen - 6);
 
-      let offset = 8 + readU32(4);
-      let detectedBpm = null;
-      const allNoteEvents = [];
+      let bpmDetected = null;
+      const noteEvents = [];
 
-      for (let t = 0; t < numTracks && offset + 8 <= bytes.length; t++) {
-        const chunkId = readStr(offset, 4);
-        const chunkLen = readU32(offset + 4);
-        const trackStart = offset + 8;
-        const trackEnd = Math.min(bytes.length, trackStart + chunkLen);
+      for (let t = 0; t < numTracks && pos < data.length; t++) {
+        if (readStr(4) !== 'MTrk') break;
+        const trackLen = readU32();
+        const trackEnd = Math.min(data.length, pos + trackLen);
+        let tick = 0;
+        let runningStatus = 0;
 
-        if (chunkId === 'MTrk') {
-          let p = trackStart;
-          let tick = 0;
-          let runningStatus = 0;
+        while (pos < trackEnd) {
+          tick += readVarLen();
+          if (pos >= trackEnd) break;
+          let status = data[pos];
+          if (status < 0x80) {
+            status = runningStatus;
+          } else {
+            pos++;
+            if (status < 0xf0) runningStatus = status;
+          }
 
-          while (p < trackEnd) {
-            const dt = readVarLen(bytes, p);
-            tick += dt.value;
-            p = dt.nextPos;
-            if (p >= trackEnd) break;
-
-            let status = bytes[p];
-            if (status < 0x80) {
-              status = runningStatus;
-            } else {
-              p++;
-              if (status < 0xf0) runningStatus = status;
+          const type = status & 0xf0;
+          if (type === 0x90) {
+            const note = data[pos++] & 0x7f;
+            const vel = data[pos++] & 0x7f;
+            if (vel > 0) noteEvents.push({ tick, note });
+          } else if (type === 0x80) {
+            pos += 2;
+          } else if (type === 0xa0 || type === 0xb0 || type === 0xe0) {
+            pos += 2;
+          } else if (type === 0xc0 || type === 0xd0) {
+            pos += 1;
+          } else if (status === 0xff) {
+            const metaType = data[pos++];
+            const metaLen = readVarLen();
+            if (metaType === 0x51 && metaLen === 3 && pos + 2 < trackEnd) {
+              const uspq = (data[pos] << 16) | (data[pos + 1] << 8) | data[pos + 2];
+              if (uspq > 0) bpmDetected = Math.round(60000000 / uspq);
             }
-
-            if (status === 0xff) {
-              const metaType = bytes[p++];
-              const mLen = readVarLen(bytes, p);
-              p = mLen.nextPos;
-              if (metaType === 0x51 && mLen.value === 3 && p + 2 < trackEnd) {
-                const mpqn = (bytes[p] << 16) | (bytes[p + 1] << 8) | bytes[p + 2];
-                if (mpqn > 0) detectedBpm = Math.round(60000000 / mpqn);
-              }
-              p += mLen.value;
-            } else if (status === 0xf0 || status === 0xf7) {
-              const sLen = readVarLen(bytes, p);
-              p = sLen.nextPos + sLen.value;
-            } else {
-              const evType = status & 0xf0;
-              const d1 = bytes[p++];
-              const d2 = (evType === 0xc0 || evType === 0xd0) ? 0 : bytes[p++];
-
-              if (evType === 0x90 && d2 > 0) {
-                allNoteEvents.push({ tick, note: d1, isOn: true });
-              } else if (evType === 0x80 || (evType === 0x90 && d2 === 0)) {
-                allNoteEvents.push({ tick, note: d1, isOn: false });
-              }
-            }
+            pos += metaLen;
+          } else if (status === 0xf0 || status === 0xf7) {
+            const sysexLen = readVarLen();
+            pos += sysexLen;
           }
         }
-        offset = trackEnd;
+        pos = trackEnd;
       }
 
-      if (allNoteEvents.length === 0) throw new Error('No notes found in MIDI');
+      if (noteEvents.length === 0) throw new Error('No MIDI notes found');
+      noteEvents.sort((a, b) => a.tick - b.tick);
 
-      allNoteEvents.sort((a, b) => a.tick - b.tick);
-      const activeNotes = new Set();
-      const slices = [];
-      let i = 0;
-
-      while (i < allNoteEvents.length) {
-        const currentTick = allNoteEvents[i].tick;
-        while (i < allNoteEvents.length && allNoteEvents[i].tick === currentTick) {
-          const ev = allNoteEvents[i];
-          if (ev.isOn) activeNotes.add(ev.note);
-          else activeNotes.delete(ev.note);
-          i++;
-        }
-        const nextTick = i < allNoteEvents.length ? allNoteEvents[i].tick : currentTick;
-        const durBeats = (nextTick - currentTick) / ppq;
-        if (durBeats >= 0.2 && activeNotes.size > 0) {
-          slices.push({
-            beats: Math.max(1, Math.min(8, Math.round(durBeats * 2) / 2)),
-            notes: Array.from(activeNotes).sort((a, b) => a - b)
-          });
-        }
-      }
-
-      if (slices.length === 0) throw new Error('Unable to extract chord bars');
-
+      const barTicks = ppq * 4;
+      const maxTick = noteEvents[noteEvents.length - 1].tick;
+      const totalBars = Math.max(1, Math.min(MAX_BARS, Math.ceil((maxTick + 1) / barTicks)));
       const preferSharps = shouldUseSharps();
-      const qualityPatterns = [
-        { q: 'maj9', ivs: [0, 2, 4, 7, 11] },
-        { q: 'm9',   ivs: [0, 2, 3, 7, 10] },
-        { q: '13',   ivs: [0, 4, 7, 9, 10] },
-        { q: 'maj7', ivs: [0, 4, 7, 11] },
-        { q: 'm7',   ivs: [0, 3, 7, 10] },
-        { q: '7',    ivs: [0, 4, 7, 10] },
-        { q: 'm7b5', ivs: [0, 3, 6, 10] },
-        { q: 'dim7', ivs: [0, 3, 6, 9] },
-        { q: 'sus4', ivs: [0, 5, 7, 10] },
-        { q: 'sus2', ivs: [0, 2, 7] },
-        { q: 'maj',  ivs: [0, 4, 7] },
-        { q: 'min',  ivs: [0, 3, 7] }
-      ];
+      const importedChords = [];
 
-      const importedChords = slices.slice(0, MAX_BARS).map((sl) => {
-        const lowestMidi = sl.notes[0];
-        const bassPc = ((lowestMidi % 12) + 12) % 12;
-        const pcs = Array.from(new Set(sl.notes.map((n) => ((n % 12) + 12) % 12)));
+      for (let b = 0; b < totalBars; b++) {
+        const startT = b * barTicks;
+        const endT = startT + barTicks;
+        const barNotes = noteEvents.filter(n => n.tick >= startT && n.tick < endT);
+        if (barNotes.length === 0) {
+          const prev = importedChords[importedChords.length - 1] || { root: state.key, quality: 'maj7', beats: 4 };
+          importedChords.push({ ...prev, beats: 4 });
+          continue;
+        }
 
-        let bestMatch = { rootPc: bassPc, quality: pcs.length === 1 ? 'root' : 'maj7', score: -1 };
-        if (pcs.length > 1) {
-          for (const candPc of pcs) {
-            const relSet = new Set(pcs.map((p) => (p - candPc + 12) % 12));
-            for (const pat of qualityPatterns) {
-              let hits = 0;
-              pat.ivs.forEach((iv) => {
-                if (relSet.has(iv % 12)) hits += 2;
-              });
-              const score = hits - Math.abs(relSet.size - pat.ivs.length) + (candPc === bassPc ? 1.5 : 0);
-              if (score > bestMatch.score) {
-                bestMatch = { rootPc: candPc, quality: pat.q, score };
-              }
+        const pcs = Array.from(new Set(barNotes.map(n => ((n.note % 12) + 12) % 12)));
+        const lowestNote = barNotes.reduce((minN, n) => (n.note < minN.note ? n : minN), barNotes[0]);
+        const bassPc = ((lowestNote.note % 12) + 12) % 12;
+
+        let bestMatch = { rootPc: bassPc, quality: pcs.length >= 4 ? 'maj7' : 'maj', score: -1 };
+        for (let r = 0; r < 12; r++) {
+          for (const [qKey, qDef] of Object.entries(CHORD_DEFS)) {
+            if (qKey === 'root') continue;
+            const qPcs = new Set(qDef.intervals.map(iv => (r + iv) % 12));
+            let hits = 0;
+            pcs.forEach(p => { if (qPcs.has(p)) hits++; });
+            const score = hits * 3 - Math.abs(qPcs.size - pcs.length) + (r === bassPc ? 2.5 : 0);
+            if (score > bestMatch.score) {
+              bestMatch = { rootPc: r, quality: qKey, score };
             }
           }
         }
@@ -4628,504 +4308,546 @@
         const chordObj = {
           root: pcToNote(bestMatch.rootPc, preferSharps),
           quality: bestMatch.quality,
-          beats: sl.beats
+          beats: 4
         };
-        if (bassPc !== bestMatch.rootPc && bestMatch.quality !== 'root') {
+        if (bassPc !== bestMatch.rootPc) {
           chordObj.bass = pcToNote(bassPc, preferSharps);
         }
-        return chordObj;
-      });
+        importedChords.push(chordObj);
+      }
 
-      return {
-        chords: importedChords,
-        bpm: detectedBpm ? Math.max(48, Math.min(152, detectedBpm)) : null
-      };
+      return { chords: importedChords, bpm: bpmDetected };
     }
 
-    function handleMidiFileSelected(event) {
-      const file = event.target?.files?.[0];
+    function handleMidiFileSelected(file) {
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const parsed = parseStandardMidiFile(ev.target.result);
+          const parsed = parseStandardMidiToProgression(ev.target.result);
           state.chords = parsed.chords;
-          state.modulationLabel = null;
-          if (parsed.bpm && !state.tempoPinned) {
-            state.bpm = parsed.bpm;
-            if ($('slider-bpm')) $('slider-bpm').value = String(parsed.bpm);
-            setText('val-bpm', parsed.bpm);
-          }
           state.selectedBarIndex = 0;
           state.currentBeat = 0;
           state.playingBarIndex = 0;
+          if (parsed.bpm && !state.tempoPinned) {
+            state.bpm = Math.max(48, Math.min(152, parsed.bpm));
+            if ($('slider-bpm')) $('slider-bpm').value = String(state.bpm);
+            setText('val-bpm', state.bpm);
+          }
           recomputeAll();
-          if (state.isPlaying) triggerBarPlayback(getChordSegmentAtBeat(0));
-          else auditionBar(0);
-          showToast(`Imported ${parsed.chords.length} bars from ${file.name}`);
+          showToast(`Imported MIDI (${state.chords.length} bars)`);
         } catch (_err) {
           showToast('Could not parse MIDI file');
-        } finally {
-          event.target.value = '';
         }
-      };
-      reader.onerror = () => {
-        showToast('Failed to read MIDI file');
-        event.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    /**
-     * ============================================================================
-     * 10. SHORT 9:16 TIKTOK MP4 VIDEO EXPORTER (WITH GUITAR CHORD CHART & WATERMARK)
-     * ============================================================================
-     */
     function getGuitarChordDiagramData(chord) {
       const rootPc = noteToPc(chord.root);
       const q = chord.quality || 'maj7';
-
-      const shapesByRootPc = {
-        0:  { frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1, name: 'C' },
-        1:  { frets: [-1, 4, 3, 1, 2, 1], fingers: [0, 4, 3, 1, 2, 1], baseFret: 1, name: 'Db/C#' },
-        2:  { frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1, name: 'D' },
-        3:  { frets: [-1, 6, 5, 3, 4, 3], fingers: [0, 4, 3, 1, 2, 1], baseFret: 3, name: 'Eb/D#' },
-        4:  { frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1, name: 'E' },
-        5:  { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], baseFret: 1, name: 'F' },
-        6:  { frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1], baseFret: 2, name: 'F#/Gb' },
-        7:  { frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], baseFret: 1, name: 'G' },
-        8:  { frets: [4, 6, 6, 5, 4, 4], fingers: [1, 3, 4, 2, 1, 1], baseFret: 4, name: 'Ab/G#' },
-        9:  { frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1, name: 'A' },
-        10: { frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], baseFret: 1, name: 'Bb/A#' },
-        11: { frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], baseFret: 2, name: 'B' }
-      };
-
-      const base = shapesByRootPc[rootPc] || shapesByRootPc[0];
-      const frets = [...base.frets];
-      const fingers = [...base.fingers];
       const isMinor = q.startsWith('m') && !q.startsWith('maj');
+      const isDim = q.includes('dim') || q.includes('b5');
+      const isAug = q.includes('aug') || q.includes('#5');
+      const isSus2 = q === 'sus2';
+      const isSus4 = q === 'sus4';
+      const isDom7 = q === '7' || q === '13' || q === '7#11' || q === '7b13' || q === '7#9' || q === '7b9' || q === '7alt';
+      const isMaj7 = q.includes('maj7') || q.includes('maj9') || q === '6/9' || q === 'add9';
 
-      if (isMinor && frets[4] > 0) {
-        frets[4] = Math.max(0, frets[4] - 1);
+      const t3 = isSus2 ? 2 : isSus4 ? 5 : isMinor || isDim ? 3 : 4;
+      const t5 = isDim ? 6 : isAug ? 8 : 7;
+      const t7 = isDom7 ? 10 : isMaj7 ? 11 : null;
+
+      const allowedPcs = new Set([
+        rootPc,
+        (rootPc + t3) % 12,
+        (rootPc + t5) % 12
+      ]);
+      if (t7 !== null) allowedPcs.add((rootPc + t7) % 12);
+
+      const openStrings = [
+        { stringNum: 6, openMidi: 40 },
+        { stringNum: 5, openMidi: 45 },
+        { stringNum: 4, openMidi: 50 },
+        { stringNum: 3, openMidi: 55 },
+        { stringNum: 2, openMidi: 59 },
+        { stringNum: 1, openMidi: 64 }
+      ];
+
+      let anchorFret = 1;
+      for (let f = 1; f <= 4; f++) {
+        const hit = openStrings.some(s => allowedPcs.has((s.openMidi + f) % 12));
+        if (hit) {
+          anchorFret = f;
+          break;
+        }
+      }
+      if (openStrings.slice(1).some(s => ((s.openMidi) % 12) === rootPc)) {
+        anchorFret = 1;
       }
 
-      const stringLabels = ['E', 'A', 'D', 'G', 'B', 'e'];
-      return {
-        frets,
-        fingers,
-        baseFret: base.baseFret,
-        stringLabels,
-        subtitle: `${formatChordSymbol(chord)} \u2022 Guitar Voicing`
-      };
-    }
+      const startFret = anchorFret;
+      const frettedNotes = [];
+      let rootPlaced = false;
 
-    function drawGuitarChordChartOnCanvas(tCtx, x, y, w, h, chord, theme) {
-      const data = getGuitarChordDiagramData(chord);
+      openStrings.forEach((s) => {
+        const openPc = s.openMidi % 12;
+        if (allowedPcs.has(openPc) && (openPc === rootPc || startFret === 1)) {
+          frettedNotes.push({
+            stringNum: s.stringNum,
+            fret: 0,
+            isRoot: openPc === rootPc
+          });
+          if (openPc === rootPc) rootPlaced = true;
+          return;
+        }
 
-      tCtx.save();
-      tCtx.fillStyle = theme.surfaceStrong;
-      tCtx.strokeStyle = theme.border;
-      tCtx.lineWidth = 2;
-      tCtx.beginPath();
-      tCtx.roundRect(x, y, w, h, 24);
-      tCtx.fill();
-      tCtx.stroke();
-
-      tCtx.fillStyle = theme.muted;
-      tCtx.font = '700 18px "JetBrains Mono", monospace';
-      tCtx.textAlign = 'center';
-      tCtx.textBaseline = 'top';
-      tCtx.fillText('GUITAR CHORD CHART', x + w / 2, y + 16);
-
-      tCtx.fillStyle = theme.ink;
-      tCtx.font = '800 28px "Inter", sans-serif';
-      tCtx.fillText(formatChordSymbol(chord), x + w / 2, y + 40);
-
-      const gridLeft = x + 46;
-      const gridRight = x + w - 34;
-      const gridTop = y + 98;
-      const gridBottom = y + h - 42;
-      const numStrings = 6;
-      const numFrets = 5;
-      const strSpacing = (gridRight - gridLeft) / (numStrings - 1);
-      const fretSpacing = (gridBottom - gridTop) / numFrets;
-
-      if (data.baseFret > 1) {
-        tCtx.fillStyle = theme.accent;
-        tCtx.font = '700 16px "JetBrains Mono", monospace';
-        tCtx.textAlign = 'right';
-        tCtx.textBaseline = 'middle';
-        tCtx.fillText(`${data.baseFret}fr`, gridLeft - 10, gridTop + fretSpacing * 0.5);
-      } else {
-        tCtx.strokeStyle = theme.ink;
-        tCtx.lineWidth = 4;
-        tCtx.beginPath();
-        tCtx.moveTo(gridLeft, gridTop);
-        tCtx.lineTo(gridRight, gridTop);
-        tCtx.stroke();
-      }
-
-      tCtx.strokeStyle = theme.border;
-      tCtx.lineWidth = 2;
-      for (let f = 0; f <= numFrets; f++) {
-        const fy = gridTop + f * fretSpacing;
-        tCtx.beginPath();
-        tCtx.moveTo(gridLeft, fy);
-        tCtx.lineTo(gridRight, fy);
-        tCtx.stroke();
-      }
-
-      for (let s = 0; s < numStrings; s++) {
-        const sx = gridLeft + s * strSpacing;
-        tCtx.strokeStyle = theme.muted;
-        tCtx.lineWidth = 1.6 + s * 0.25;
-        tCtx.beginPath();
-        tCtx.moveTo(sx, gridTop);
-        tCtx.lineTo(sx, gridBottom);
-        tCtx.stroke();
-
-        const fretVal = data.frets[s];
-        if (fretVal < 0) {
-          tCtx.strokeStyle = '#F87171';
-          tCtx.lineWidth = 2.4;
-          const markY = gridTop - 16;
-          tCtx.beginPath();
-          tCtx.moveTo(sx - 6, markY - 6);
-          tCtx.lineTo(sx + 6, markY + 6);
-          tCtx.moveTo(sx + 6, markY - 6);
-          tCtx.lineTo(sx - 6, markY + 6);
-          tCtx.stroke();
-        } else if (fretVal === 0) {
-          tCtx.strokeStyle = theme.accent;
-          tCtx.lineWidth = 2.4;
-          tCtx.beginPath();
-          tCtx.arc(sx, gridTop - 16, 6.5, 0, Math.PI * 2);
-          tCtx.stroke();
-        } else {
-          const relFret = Math.max(1, Math.min(numFrets, fretVal - data.baseFret + 1));
-          const dotY = gridTop + (relFret - 0.5) * fretSpacing;
-          tCtx.fillStyle = theme.accent;
-          tCtx.beginPath();
-          tCtx.arc(sx, dotY, 13, 0, Math.PI * 2);
-          tCtx.fill();
-
-          const fingerNum = data.fingers[s] || 0;
-          if (fingerNum > 0) {
-            tCtx.fillStyle = '#FFFFFF';
-            tCtx.font = '800 14px "JetBrains Mono", monospace';
-            tCtx.textAlign = 'center';
-            tCtx.textBaseline = 'middle';
-            tCtx.fillText(String(fingerNum), sx, dotY + 0.5);
+        let chosenFret = null;
+        for (let offset = 0; offset <= 4; offset++) {
+          const f = startFret + offset;
+          const pcAtFret = (s.openMidi + f) % 12;
+          if (allowedPcs.has(pcAtFret)) {
+            chosenFret = f;
+            break;
           }
         }
 
-        tCtx.fillStyle = theme.muted;
-        tCtx.font = '700 15px "JetBrains Mono", monospace';
-        tCtx.textAlign = 'center';
-        tCtx.textBaseline = 'top';
-        tCtx.fillText(data.stringLabels[s], sx, gridBottom + 10);
+        if (chosenFret !== null) {
+          const isR = ((s.openMidi + chosenFret) % 12) === rootPc;
+          frettedNotes.push({
+            stringNum: s.stringNum,
+            fret: chosenFret,
+            isRoot: isR
+          });
+          if (isR) rootPlaced = true;
+        } else {
+          frettedNotes.push({
+            stringNum: s.stringNum,
+            fret: -1,
+            isRoot: false
+          });
+        }
+      });
+
+      if (!rootPlaced) {
+        const targetStr = frettedNotes.find(n => n.fret >= 0) || frettedNotes[0];
+        for (let f = 0; f <= 5; f++) {
+          if (((openStrings[targetStr.stringNum - 1].openMidi + f) % 12) === rootPc) {
+            targetStr.fret = f;
+            targetStr.isRoot = true;
+            break;
+          }
+        }
       }
 
-      tCtx.restore();
+      return {
+        symbol: formatChordSymbol(chord),
+        startFret,
+        frettedNotes
+      };
     }
 
-    function renderTikTokPortraitFrame(tCtx, width, height, beatPos) {
+    function drawGuitarChordChartOnCanvas(targetCtx, chord, cx, cy, w, h, theme) {
+      targetCtx.save();
+
+      targetCtx.fillStyle = theme.surfaceStrong;
+      targetCtx.strokeStyle = theme.border;
+      targetCtx.lineWidth = 1.5;
+      targetCtx.beginPath();
+      targetCtx.roundRect(cx, cy, w, h, 18);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      const data = getGuitarChordDiagramData(chord);
+
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '800 22px "Inter", sans-serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'top';
+      targetCtx.fillText(data.symbol, cx + w * 0.5, cy + 12, w - 20);
+
+      const gridLeft = cx + 34;
+      const gridRight = cx + w - 24;
+      const gridTop = cy + 54;
+      const gridBottom = cy + h - 22;
+      const gridW = Math.max(60, gridRight - gridLeft);
+      const gridH = Math.max(70, gridBottom - gridTop);
+      const numStrings = 6;
+      const numFrets = 4;
+      const strGap = gridW / (numStrings - 1);
+      const fretGap = gridH / numFrets;
+
+      if (data.startFret <= 1) {
+        targetCtx.fillStyle = theme.ink;
+        targetCtx.fillRect(gridLeft - 1, gridTop - 3, gridW + 2, 5);
+      } else {
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = '700 12px "JetBrains Mono", monospace';
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(`${data.startFret}fr`, gridLeft - 8, gridTop + fretGap * 0.5);
+      }
+
+      targetCtx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.24)' : 'rgba(31, 36, 43, 0.24)';
+      targetCtx.lineWidth = 1.4;
+      for (let f = 0; f <= numFrets; f++) {
+        const fy = gridTop + f * fretGap;
+        targetCtx.beginPath();
+        targetCtx.moveTo(gridLeft, fy);
+        targetCtx.lineTo(gridRight, fy);
+        targetCtx.stroke();
+      }
+
+      for (let s = 0; s < numStrings; s++) {
+        const sx = gridLeft + s * strGap;
+        targetCtx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.34)' : 'rgba(31, 36, 43, 0.34)';
+        targetCtx.lineWidth = 1.1 + s * 0.18;
+        targetCtx.beginPath();
+        targetCtx.moveTo(sx, gridTop);
+        targetCtx.lineTo(sx, gridBottom);
+        targetCtx.stroke();
+      }
+
+      data.frettedNotes.forEach((n, idx) => {
+        const sx = gridLeft + idx * strGap;
+        if (n.fret < 0) {
+          targetCtx.strokeStyle = theme.muted;
+          targetCtx.lineWidth = 1.8;
+          const mY = gridTop - 10;
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx - 4, mY - 4);
+          targetCtx.lineTo(sx + 4, mY + 4);
+          targetCtx.moveTo(sx + 4, mY - 4);
+          targetCtx.lineTo(sx - 4, mY + 4);
+          targetCtx.stroke();
+        } else if (n.fret === 0) {
+          targetCtx.strokeStyle = n.isRoot ? theme.accent : theme.ink;
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, gridTop - 10, 4.5, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          const relFret = Math.max(1, Math.min(numFrets, n.fret - data.startFret + 1));
+          const dotY = gridTop + (relFret - 0.5) * fretGap;
+          targetCtx.fillStyle = n.isRoot ? theme.accent : theme.ink;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, dotY, 7.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      });
+
+      targetCtx.restore();
+    }
+
+    function renderTikTokPortraitFrame(targetCtx, W, H, beatPos, progTimeSec, totalDurationSec) {
       const theme = getActiveBackgroundTheme();
-      const seg = getChordSegmentAtBeat(beatPos);
-      const chord = seg.chord || state.chords[0];
+      const segInfo = getChordSegmentAtBeat(beatPos);
+      const chord = segInfo.chord || state.chords[0];
       const preferSharps = shouldUseSharps();
-      const voices = state.voicedChords[seg.index] || [71, 67, 64, 60, 48];
 
-      tCtx.clearRect(0, 0, width, height);
-      const bg = tCtx.createLinearGradient(0, 0, width * 0.7, height);
-      bg.addColorStop(0, theme.bgTop);
-      bg.addColorStop(0.55, theme.bgMid || theme.bgTop);
-      bg.addColorStop(1, theme.bgBottom);
-      tCtx.fillStyle = bg;
-      tCtx.fillRect(0, 0, width, height);
+      targetCtx.clearRect(0, 0, W, H);
+      const bgGrad = targetCtx.createLinearGradient(0, 0, W * 0.75, H);
+      bgGrad.addColorStop(0, theme.bgTop);
+      bgGrad.addColorStop(0.55, theme.bgMid || theme.bgTop);
+      bgGrad.addColorStop(1, theme.bgBottom);
+      targetCtx.fillStyle = bgGrad;
+      targetCtx.fillRect(0, 0, W, H);
 
-      const bloom = tCtx.createRadialGradient(width * 0.5, height * 0.28, 20, width * 0.5, height * 0.28, width * 0.9);
-      bloom.addColorStop(0, theme.bloom1 || theme.glow);
-      bloom.addColorStop(1, 'rgba(0,0,0,0)');
-      tCtx.fillStyle = bloom;
-      tCtx.fillRect(0, 0, width, height);
+      const glowA = targetCtx.createRadialGradient(W * 0.22, H * 0.18, 20, W * 0.22, H * 0.18, W * 0.9);
+      glowA.addColorStop(0, theme.bloom1 || theme.glow);
+      glowA.addColorStop(1, 'rgba(0,0,0,0)');
+      targetCtx.fillStyle = glowA;
+      targetCtx.fillRect(0, 0, W, H);
 
-      tCtx.fillStyle = theme.accent;
-      tCtx.font = '800 22px "JetBrains Mono", monospace';
-      tCtx.textAlign = 'center';
-      tCtx.textBaseline = 'top';
+      const glowB = targetCtx.createRadialGradient(W * 0.82, H * 0.78, 20, W * 0.82, H * 0.78, W * 0.95);
+      glowB.addColorStop(0, theme.bloom2 || theme.accentSoft);
+      glowB.addColorStop(1, 'rgba(0,0,0,0)');
+      targetCtx.fillStyle = glowB;
+      targetCtx.fillRect(0, 0, W, H);
+
+      targetCtx.save();
+      targetCtx.fillStyle = theme.surfaceStrong;
+      targetCtx.strokeStyle = theme.border;
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.roundRect(44, 54, W - 88, 178, 28);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.font = '700 18px "JetBrains Mono", monospace';
+      targetCtx.textAlign = 'left';
+      targetCtx.textBaseline = 'top';
       const resolvedKey = resolveSensibleKeySpelling(noteToPc(state.key), state.scale, state.spellingMode);
       const scaleLabel = SCALES[state.scale]?.label || state.scale;
-      tCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel.toUpperCase()} \u2022 ${state.bpm} BPM`, width / 2, 68);
+      targetCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel} \u2022 ${state.bpm} BPM`, 72, 76);
 
-      tCtx.fillStyle = theme.ink;
-      tCtx.font = '900 84px "Inter", sans-serif';
-      tCtx.fillText(formatChordSymbol(chord), width / 2, 108);
+      targetCtx.textAlign = 'right';
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.fillText(`BAR ${segInfo.index + 1}/${state.chords.length}`, W - 72, 76);
 
-      tCtx.fillStyle = theme.muted;
-      tCtx.font = '700 24px "JetBrains Mono", monospace';
-      tCtx.fillText(
-        `Bar ${seg.index + 1}/${state.chords.length} \u2022 ${getRomanNumeral(chord)} \u2022 ${voices.map((m) => midiToNoteName(m, preferSharps)).join(' ')}`,
-        width / 2,
-        210
-      );
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '900 58px "Inter", sans-serif';
+      targetCtx.fillText(formatChordSymbol(chord), 72, 108, W - 260);
 
-      const ribbonBoxX = 48;
-      const ribbonBoxY = 275;
-      const ribbonBoxW = width - 96;
-      const ribbonBoxH = 680;
+      targetCtx.textAlign = 'right';
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.font = '800 32px "JetBrains Mono", monospace';
+      targetCtx.fillText(getRomanNumeral(chord), W - 72, 124);
 
-      tCtx.save();
-      tCtx.fillStyle = theme.surface;
-      tCtx.strokeStyle = theme.border;
-      tCtx.lineWidth = 2;
-      tCtx.beginPath();
-      tCtx.roundRect(ribbonBoxX, ribbonBoxY, ribbonBoxW, ribbonBoxH, 28);
-      tCtx.fill();
-      tCtx.stroke();
-      tCtx.beginPath();
-      tCtx.roundRect(ribbonBoxX + 4, ribbonBoxY + 4, ribbonBoxW - 8, ribbonBoxH - 8, 24);
-      tCtx.clip();
+      const voices = state.voicedChords[segInfo.index] || [];
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '700 20px "JetBrains Mono", monospace';
+      targetCtx.fillText(`VOICES: ${voices.map(m => midiToNoteName(m, preferSharps)).join('  ')}`, 72, 184, W - 144);
+      targetCtx.restore();
 
-      tCtx.save();
-      tCtx.translate(ribbonBoxX + 4, ribbonBoxY + 4);
-      renderCanvasToContext(tCtx, ribbonBoxW - 8, ribbonBoxH - 8, {
+      const ribbonBoxX = 44;
+      const ribbonBoxY = 256;
+      const ribbonBoxW = W - 88;
+      const ribbonBoxH = 650;
+
+      targetCtx.save();
+      targetCtx.fillStyle = theme.surface;
+      targetCtx.strokeStyle = theme.border;
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.roundRect(ribbonBoxX, ribbonBoxY, ribbonBoxW, ribbonBoxH, 28);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.roundRect(ribbonBoxX + 4, ribbonBoxY + 4, ribbonBoxW - 8, ribbonBoxH - 8, 24);
+      targetCtx.clip();
+      targetCtx.translate(ribbonBoxX + 4, ribbonBoxY + 4);
+      renderCanvasToContext(targetCtx, ribbonBoxW - 8, ribbonBoxH - 8, {
         padX: 28,
-        topPad: 72,
-        bottomPad: 52,
+        topPad: 76,
+        bottomPad: 58,
         beatPos
       });
-      tCtx.restore();
-      tCtx.restore();
+      targetCtx.restore();
 
-      const chartW = width - 96;
-      const chartH = 540;
-      const chartX = 48;
-      const chartY = 995;
-      drawGuitarChordChartOnCanvas(tCtx, chartX, chartY, chartW, chartH, chord, theme);
+      const chartBoxX = 44;
+      const chartBoxY = 930;
+      const chartBoxW = W - 88;
+      const chartBoxH = 264;
 
-      tCtx.save();
-      tCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-      tCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      tCtx.lineWidth = 1.5;
-      tCtx.beginPath();
-      tCtx.roundRect(width - 280, height - 86, 232, 44, 14);
-      tCtx.fill();
-      tCtx.stroke();
+      targetCtx.save();
+      targetCtx.fillStyle = theme.surfaceStrong;
+      targetCtx.strokeStyle = theme.border;
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.roundRect(chartBoxX, chartBoxY, chartBoxW, chartBoxH, 28);
+      targetCtx.fill();
+      targetCtx.stroke();
 
-      tCtx.fillStyle = '#FFFFFF';
-      tCtx.font = '800 20px "JetBrains Mono", monospace';
-      tCtx.textAlign = 'right';
-      tCtx.textBaseline = 'middle';
-      tCtx.fillText('HARMONIA STUDIO', width - 66, height - 64);
-      tCtx.restore();
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '700 16px "JetBrains Mono", monospace';
+      targetCtx.textAlign = 'left';
+      targetCtx.textBaseline = 'top';
+      targetCtx.fillText('GUITAR CHORD CHARTS', chartBoxX + 26, chartBoxY + 16);
+
+      const nextSegIdx = (segInfo.index + 1) % state.chords.length;
+      const nextChord = state.chords[nextSegIdx];
+      const cardW = (chartBoxW - 72) * 0.5;
+      const cardH = chartBoxH - 58;
+
+      drawGuitarChordChartOnCanvas(targetCtx, chord, chartBoxX + 24, chartBoxY + 42, cardW, cardH, theme);
+      drawGuitarChordChartOnCanvas(targetCtx, nextChord, chartBoxX + 48 + cardW, chartBoxY + 42, cardW, cardH, theme);
+      targetCtx.restore();
+
+      const progRatio = Math.max(0, Math.min(1, progTimeSec / Math.max(0.1, totalDurationSec)));
+      targetCtx.save();
+      targetCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      targetCtx.fillRect(44, 1214, W - 88, 10);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(44, 1214, (W - 88) * progRatio, 10);
+      targetCtx.restore();
+
+      targetCtx.save();
+      targetCtx.fillStyle = theme.surfaceStrong;
+      targetCtx.strokeStyle = theme.accent;
+      targetCtx.lineWidth = 2;
+      const wmW = 280;
+      const wmH = 54;
+      const wmX = W - wmW - 44;
+      const wmY = H - wmH - 42;
+      targetCtx.beginPath();
+      targetCtx.roundRect(wmX, wmY, wmW, wmH, 16);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.beginPath();
+      targetCtx.arc(wmX + 24, wmY + wmH * 0.5, 7, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '800 20px "Inter", sans-serif';
+      targetCtx.textAlign = 'left';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText('Harmonia', wmX + 42, wmY + wmH * 0.5 - 1);
+
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '700 12px "JetBrains Mono", monospace';
+      targetCtx.textAlign = 'right';
+      targetCtx.fillText('9:16 TIKTOK', wmX + wmW - 16, wmY + wmH * 0.5);
+      targetCtx.restore();
     }
 
-    async function exportTikTokShortMp4Video() {
+    async function exportTikTokVideo() {
       if (typeof MediaRecorder === 'undefined') {
-        showToast('MediaRecorder is not supported in this browser');
+        showToast('MediaRecorder not supported in this browser');
         return;
       }
 
       const wasPlaying = state.isPlaying;
       if (wasPlaying) pausePlayback();
 
-      synth.init();
-      if (synth.ctx && synth.ctx.state === 'suspended') {
-        await synth.ctx.resume().catch(() => {});
-      }
-
-      const modal = $('export-modal');
-      const pctEl = $('export-progress-pct');
-      const statusEl = $('export-status-text');
-      const barEl = $('export-progress-bar');
-      const cancelBtn = $('btn-cancel-export');
-
       state.exportCancelled = false;
+      const modal = $('export-modal');
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
-
-      const onCancel = () => {
-        state.exportCancelled = true;
-      };
-      if (cancelBtn) cancelBtn.addEventListener('click', onCancel, { once: true });
-
-      const outW = 1080;
-      const outH = 1920;
-      const fps = 60;
-      const totalBeats = Math.max(1, getTotalBeats());
-      const fullDurationSec = (totalBeats * 60) / Math.max(40, state.bpm);
-      const exportDurationSec = Math.min(15, fullDurationSec);
-      const exportBeatSpan = Math.min(totalBeats, (exportDurationSec * Math.max(40, state.bpm)) / 60);
-
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = outW;
-      exportCanvas.height = outH;
-      const eCtx = exportCanvas.getContext('2d');
-
-      const canvasStream = exportCanvas.captureStream(fps);
-      const combinedTracks = [...canvasStream.getVideoTracks()];
-
-      let audioDest = null;
-      let prevFilterTarget = null;
-      let prevEchoTarget = null;
+      setText('export-progress-pct', '0%');
+      setText('export-status-text', 'Preparing 9:16 TikTok MP4 portrait renderer...');
+      if ($('export-progress-bar')) $('export-progress-bar').style.width = '0%';
 
       try {
-        if (synth.isReady && synth.ctx && synth.filter && synth.echoDelay) {
+        synth.init();
+        if (synth.ctx && synth.ctx.state === 'suspended') {
+          await synth.ctx.resume();
+        }
+
+        const totalBeats = Math.max(1, getTotalBeats());
+        const fullDurationSec = (totalBeats * 60) / Math.max(20, state.bpm);
+        const exportDurationSec = Math.min(15, fullDurationSec);
+        const beatSpanSec = (exportDurationSec * state.bpm) / 60;
+        const fps = 60;
+
+        const outW = 1080;
+        const outH = 1920;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+
+        const videoStream = outCanvas.captureStream(fps);
+        const combinedTracks = [...videoStream.getVideoTracks()];
+
+        let audioDest = null;
+        if (synth.isReady && synth.ctx && synth.masterGain) {
           audioDest = synth.ctx.createMediaStreamDestination();
-          prevFilterTarget = synth.chorusDelayL;
-          prevEchoTarget = synth.echoDelay;
-          synth.filter.connect(audioDest);
-          synth.echoDelay.connect(audioDest);
-          audioDest.stream.getAudioTracks().forEach((tr) => combinedTracks.push(tr));
+          synth.masterGain.connect(audioDest);
+          combinedTracks.push(...audioDest.stream.getAudioTracks());
         }
-      } catch (_audioErr) {
-      }
 
-      const mixedStream = new MediaStream(combinedTracks);
-      const mimeCandidates = [
-        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-        'video/mp4',
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm'
-      ];
-      let chosenMime = '';
-      for (const candidate of mimeCandidates) {
-        if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(candidate)) {
-          chosenMime = candidate;
-          break;
+        const mediaStream = new MediaStream(combinedTracks);
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const isMp4 = mimeType.includes('mp4');
+        const recorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+        const chunks = [];
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const donePromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve(chunks);
+          recorder.onerror = (ev) => reject(ev.error || new Error('Recording error'));
+        });
+
+        recorder.start(100);
+        const startTime = performance.now();
+
+        await new Promise((resolve) => {
+          function stepFrame(now) {
+            if (state.exportCancelled) {
+              resolve();
+              return;
+            }
+            const elapsedSec = (now - startTime) / 1000;
+            const ratio = Math.min(1, elapsedSec / exportDurationSec);
+            const simBeat = (ratio * beatSpanSec) % totalBeats;
+
+            const sweepState = evaluateVoiceSweepAtBeat(simBeat);
+            synth.updateContinuousPitch(sweepState.midis, sweepState.sweepIntensity, false);
+            renderTikTokPortraitFrame(outCtx, outW, outH, simBeat, elapsedSec, exportDurationSec);
+
+            const pct = Math.round(ratio * 100);
+            setText('export-progress-pct', `${pct}%`);
+            setText('export-status-text', `Rendering 9:16 TikTok clip (${elapsedSec.toFixed(1)}s / ${exportDurationSec.toFixed(1)}s)...`);
+            if ($('export-progress-bar')) $('export-progress-bar').style.width = `${pct}%`;
+
+            if (ratio >= 1) {
+              resolve();
+            } else {
+              requestAnimationFrame(stepFrame);
+            }
+          }
+          requestAnimationFrame(stepFrame);
+        });
+
+        if (recorder.state !== 'inactive') recorder.stop();
+        synth.silence();
+        if (audioDest && synth.masterGain) {
+          try { synth.masterGain.disconnect(audioDest); } catch (_e) {}
         }
-      }
 
-      let recorder;
-      try {
-        recorder = chosenMime
-          ? new MediaRecorder(mixedStream, { mimeType: chosenMime, videoBitsPerSecond: 8000000 })
-          : new MediaRecorder(mixedStream, { videoBitsPerSecond: 8000000 });
-      } catch (_recErr) {
+        const recordedChunks = await donePromise;
+        if (!state.exportCancelled && recordedChunks.length > 0) {
+          const blob = new Blob(recordedChunks, { type: mimeType || 'video/mp4' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safeKey = state.key.replace(/[^a-zA-Z0-9#b]/g, '');
+          const ext = isMp4 ? 'mp4' : 'webm';
+          a.href = url;
+          a.download = `harmonia-${safeKey}-${state.scale}-tiktok-9x16.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast(`Exported 9:16 TikTok ${ext.toUpperCase()} (${exportDurationSec.toFixed(1)}s)`);
+        }
+      } catch (_err) {
+        showToast('Video export encountered an error');
+      } finally {
         if (modal) {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
         }
-        showToast('Could not start 9:16 video recorder');
-        return;
+        if (wasPlaying) startPlayback();
       }
-
-      const chunks = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-
-      const savedBeat = state.currentBeat;
-      const startTimeMs = performance.now();
-      const totalDurationMs = exportDurationSec * 1000;
-
-      const recordingDone = new Promise((resolve) => {
-        recorder.onstop = () => resolve();
-      });
-
-      recorder.start(100);
-
-      await new Promise((resolve) => {
-        function stepFrame(nowMs) {
-          if (state.exportCancelled) {
-            resolve();
-            return;
-          }
-          const elapsedMs = nowMs - startTimeMs;
-          const norm = Math.min(1, elapsedMs / totalDurationMs);
-          const beatAtFrame = norm * exportBeatSpan;
-
-          state.currentBeat = beatAtFrame;
-          const sweep = evaluateVoiceSweepAtBeat(beatAtFrame);
-          synth.updateContinuousPitch(sweep.midis, sweep.sweepIntensity, false);
-
-          renderTikTokPortraitFrame(eCtx, outW, outH, beatAtFrame);
-
-          const pct = Math.round(norm * 100);
-          if (pctEl) pctEl.textContent = `${pct}%`;
-          if (barEl) barEl.style.width = `${pct}%`;
-          if (statusEl) {
-            statusEl.textContent = `Rendering 9:16 60fps TikTok clip (${elapsedMs > 0 ? (elapsedMs / 1000).toFixed(1) : '0.0'}s / ${exportDurationSec.toFixed(1)}s)...`;
-          }
-
-          if (norm >= 1) {
-            resolve();
-            return;
-          }
-          requestAnimationFrame(stepFrame);
-        }
-        requestAnimationFrame(stepFrame);
-      });
-
-      try {
-        if (recorder.state !== 'inactive') recorder.stop();
-      } catch (_stopErr) {
-      }
-
-      await recordingDone;
-      synth.silence();
-      state.currentBeat = savedBeat;
-
-      try {
-        if (audioDest && synth.filter && synth.echoDelay) {
-          synth.filter.disconnect(audioDest);
-          synth.echoDelay.disconnect(audioDest);
-        }
-      } catch (_discErr) {
-      }
-
-      if (cancelBtn) cancelBtn.removeEventListener('click', onCancel);
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      if (state.exportCancelled) {
-        recomputeAll();
-        showToast('9:16 TikTok video export cancelled');
-        return;
-      }
-
-      const finalBlob = new Blob(chunks, { type: recorder.mimeType || chosenMime || 'video/mp4' });
-      const ext = (finalBlob.type || '').includes('mp4') ? 'mp4' : 'webm';
-      const url = URL.createObjectURL(finalBlob);
-      const a = document.createElement('a');
-      const safeKey = String(state.key || 'C').replace(/[^a-zA-Z0-9#b]/g, '');
-      a.href = url;
-      a.download = `harmonia-tiktok-9x16-${safeKey}-${state.scale}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-      recomputeAll();
-      showToast(`Exported 9:16 60fps TikTok ${ext.toUpperCase()} (${exportDurationSec.toFixed(1)}s)`);
     }
 
-    /**
-     * ============================================================================
-     * 11. EVENT WIRING & INITIALIZATION
-     * ============================================================================
-     */
-    let toastTimeout = null;
     function showToast(msg) {
       const toast = $('toast');
       if (!toast) return;
       toast.textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-2');
       }, 2100);
     }
 
+    /**
+     * ============================================================================
+     * 10. EVENT WIRING & INITIALIZATION
+     * ============================================================================
+     */
     function wireEvents() {
       if ($('btn-play')) {
         $('btn-play').addEventListener('click', () => {
@@ -5147,8 +4869,8 @@
             btn.classList.remove('text-[var(--accent)]', 'ring-1', 'ring-[var(--accent)]/40');
             btn.classList.add('text-[var(--muted)]');
           }
-          renderCanvas();
           showToast(state.loop ? 'Loop Enabled' : 'Loop Off');
+          renderCanvas();
         });
       }
 
@@ -5170,13 +4892,11 @@
 
       if ($('btn-reshuffle-grad')) {
         $('btn-reshuffle-grad').addEventListener('click', () => {
-          if (state.bgPreset !== 'random') {
-            state.bgPreset = 'random';
-          }
-          state.gradientSeed = Math.floor(Math.random() * 1000000000) + 1;
+          state.bgPreset = 'random';
+          state.gradientSeed = (Math.floor(Math.random() * 899999) + 100000);
           applyGradientTheme();
           renderCanvas();
-          showToast('Shuffled Gradient Variation');
+          showToast('Random Gradient Variation');
         });
       }
 
@@ -5184,28 +4904,28 @@
         $('bg-color-select').addEventListener('change', (e) => {
           state.bgPreset = e.target.value;
           if (state.bgPreset === 'random') {
-            state.gradientSeed = Math.floor(Math.random() * 1000000000) + 1;
+            state.gradientSeed = (Math.floor(Math.random() * 899999) + 100000);
           }
           applyGradientTheme();
           renderCanvas();
-          const chosenLabel = e.target.selectedOptions[0]?.text || 'Theme';
-          showToast(`Theme: ${chosenLabel}`);
+          const label = e.target.selectedOptions[0]?.text || state.bgPreset;
+          showToast(`Background: ${label}`);
         });
       }
 
       if ($('btn-cycle-bg')) {
         $('btn-cycle-bg').addEventListener('click', () => {
-          const cycleOrder = ['auto', ...Object.keys(BACKGROUND_PRESETS), 'random'];
-          const currIdx = cycleOrder.indexOf(state.bgPreset);
-          const nextPreset = cycleOrder[(currIdx + 1) % cycleOrder.length];
-          state.bgPreset = nextPreset;
-          if (state.bgPreset === 'random') {
-            state.gradientSeed = Math.floor(Math.random() * 1000000000) + 1;
+          const keys = ['auto', 'random', ...Object.keys(BACKGROUND_PRESETS)];
+          const currIdx = keys.indexOf(state.bgPreset);
+          const nextKey = keys[(currIdx + 1) % keys.length];
+          state.bgPreset = nextKey;
+          if (nextKey === 'random') {
+            state.gradientSeed = (Math.floor(Math.random() * 899999) + 100000);
           }
           applyGradientTheme();
           renderCanvas();
           const sel = $('bg-color-select');
-          const label = sel?.selectedOptions[0]?.text || nextPreset;
+          const label = sel?.selectedOptions[0]?.text || nextKey;
           showToast(`Background: ${label}`);
         });
       }
@@ -5216,21 +4936,6 @@
           recomputeAll();
           const modeLabel = e.target.selectedOptions[0]?.text || state.spellingMode;
           showToast(`Spelling: ${modeLabel}`);
-        });
-      }
-
-      if ($('slider-bpm')) {
-        $('slider-bpm').addEventListener('input', (e) => {
-          state.bpm = Number(e.target.value);
-          state.tempoPinned = true;
-          const badge = $('tempo-auto-badge');
-          if (badge) {
-            badge.textContent = 'PIN';
-            badge.className = 'px-1 rounded bg-[var(--ink)] text-[var(--surface-strong)] text-[9px] font-bold';
-          }
-          setText('val-bpm', state.bpm);
-          setText('hud-bpm-display', state.bpm);
-          renderCanvas();
         });
       }
 
@@ -5245,8 +4950,24 @@
           } else {
             badge.textContent = 'RND';
             badge.className = 'px-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[9px] font-bold';
-            showToast('Tempo Random per Generate');
+            showToast('Tempo Randomizes per Vibe');
           }
+        });
+      }
+
+      if ($('slider-bpm')) {
+        $('slider-bpm').addEventListener('input', (e) => {
+          state.bpm = Number(e.target.value);
+          state.tempoPinned = true;
+          const badge = $('tempo-auto-badge');
+          if (badge) {
+            badge.textContent = 'PIN';
+            badge.className = 'px-1 rounded bg-[var(--ink)] text-[var(--surface-strong)] text-[9px] font-bold';
+          }
+          setText('val-bpm', state.bpm);
+          setText('hud-bpm-display', state.bpm);
+          syncRangeSliderFills();
+          renderCanvas();
         });
       }
 
@@ -5254,6 +4975,7 @@
         $('slider-glide').addEventListener('input', (e) => {
           state.glideMs = Number(e.target.value);
           setText('val-glide', state.glideMs);
+          syncRangeSliderFills();
           renderCanvas();
         });
       }
@@ -5263,6 +4985,7 @@
           const hz = Number(e.target.value);
           synth.setCutoff(hz);
           setText('val-cutoff', hz >= 1000 ? `${(hz / 1000).toFixed(1)}k` : `${hz}`);
+          syncRangeSliderFills();
         });
       }
 
@@ -5278,34 +5001,32 @@
           const pct = Number(e.target.value);
           synth.setVolume(pct / 100);
           setText('val-vol', pct);
+          syncRangeSliderFills();
         });
       }
 
       if ($('preset-select')) {
-        $('preset-select').addEventListener('change', (e) => {
-          loadPreset(e.target.value);
+        $('preset-select').addEventListener('change', (e) => loadPreset(e.target.value));
+      }
+
+      if ($('btn-generate')) {
+        $('btn-generate').addEventListener('click', () => {
+          synth.init();
+          generateProgression();
         });
       }
 
-      if ($('btn-generate')) $('btn-generate').addEventListener('click', generateProgression);
-
-      if ($('mod-from-key')) {
-        $('mod-from-key').addEventListener('change', () => {
-          const k1 = $('mod-from-key').value;
-          const k2 = $('mod-target-key') ? $('mod-target-key').value : state.key;
-          setText('mod-current-key-badge', `${k1} \u2192 ${k2}`);
-        });
-      }
-      if ($('mod-target-key')) {
-        $('mod-target-key').addEventListener('change', () => {
-          const k1 = $('mod-from-key') ? $('mod-from-key').value : state.key;
-          const k2 = $('mod-target-key').value;
-          setText('mod-current-key-badge', `${k1} \u2192 ${k2}`);
-        });
+      if ($('mod-from-key') && $('mod-target-key')) {
+        const updateModBadge = () => {
+          setText('mod-current-key-badge', `${$('mod-from-key').value} \u2192 ${$('mod-target-key').value}`);
+        };
+        $('mod-from-key').addEventListener('change', updateModBadge);
+        $('mod-target-key').addEventListener('change', updateModBadge);
       }
 
       if ($('btn-modulate-now')) {
         $('btn-modulate-now').addEventListener('click', () => {
+          synth.init();
           const fromKey = $('mod-from-key') ? $('mod-from-key').value : state.key;
           const targetKey = $('mod-target-key') ? $('mod-target-key').value : state.key;
           const mode = $('mod-mode') ? $('mod-mode').value : 'pivot';
@@ -5318,7 +5039,10 @@
       }
 
       if ($('btn-generate-modulation')) {
-        $('btn-generate-modulation').addEventListener('click', generateModulationProgression);
+        $('btn-generate-modulation').addEventListener('click', () => {
+          synth.init();
+          generateModulationProgression();
+        });
       }
 
       if ($('edit-root')) {
@@ -5327,9 +5051,7 @@
           if (!chord) return;
           chord.root = e.target.value;
           const invType = getChordInversionType(chord);
-          if (invType !== 'root' && invType !== 'slash') {
-            applyInversionToChord(chord, invType);
-          }
+          if (invType !== 'root' && invType !== 'slash') applyInversionToChord(chord, invType);
           recomputeAll();
           auditionBar(state.selectedBarIndex);
         });
@@ -5339,14 +5061,18 @@
         $('btn-enharmonic-flip').addEventListener('click', () => {
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
-          chord.root = cycleEnharmonicNote(chord.root);
-          const customBass = getEffectiveBassNote(chord);
-          if (customBass) {
-            chord.bass = cycleEnharmonicNote(customBass);
+          const nextRoot = cycleEnharmonicNote(chord.root);
+          chord.root = nextRoot;
+          const slashBass = getEffectiveBassNote(chord);
+          if (slashBass) {
+            chord.bass = cycleEnharmonicNote(slashBass);
+          } else {
+            const invType = getChordInversionType(chord);
+            if (invType !== 'root' && invType !== 'slash') applyInversionToChord(chord, invType);
           }
           recomputeAll();
           auditionBar(state.selectedBarIndex);
-          showToast(`Bar ${state.selectedBarIndex + 1} Root: ${formatChordSymbol(chord)}`);
+          showToast(`Bar ${state.selectedBarIndex + 1}: ${formatChordSymbol(chord)}`);
         });
       }
 
@@ -5356,9 +5082,7 @@
           if (!chord) return;
           chord.quality = e.target.value;
           const invType = getChordInversionType(chord);
-          if (invType !== 'root' && invType !== 'slash') {
-            applyInversionToChord(chord, invType);
-          }
+          if (invType !== 'root' && invType !== 'slash') applyInversionToChord(chord, invType);
           recomputeAll();
           auditionBar(state.selectedBarIndex);
         });
@@ -5370,6 +5094,7 @@
           if (!chord) return;
           chord.beats = Number(e.target.value);
           recomputeAll();
+          auditionBar(state.selectedBarIndex);
         });
       }
 
@@ -5378,12 +5103,12 @@
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
           const val = e.target.value;
-          if (val === 'auto') {
-            chord.inversion = 'root';
+          if (!val || val === 'auto') {
             delete chord.bass;
+            chord.inversion = 'root';
           } else {
-            chord.inversion = 'slash';
             chord.bass = val;
+            chord.inversion = noteToPc(val) === noteToPc(chord.root) ? 'root' : 'slash';
           }
           recomputeAll();
           auditionBar(state.selectedBarIndex);
@@ -5394,8 +5119,7 @@
         btn.addEventListener('click', () => {
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
-          const invType = btn.dataset.inv || 'root';
-          applyInversionToChord(chord, invType);
+          applyInversionToChord(chord, btn.dataset.inv || 'root');
           recomputeAll();
           auditionBar(state.selectedBarIndex);
         });
@@ -5407,107 +5131,23 @@
           if (!chord) return;
           chord.beats = Number(btn.dataset.beats);
           recomputeAll();
+          auditionBar(state.selectedBarIndex);
         });
       });
-
-      if ($('btn-add-bar')) {
-        $('btn-add-bar').addEventListener('click', () => {
-          if (state.chords.length >= MAX_BARS) {
-            showToast(`Maximum ${MAX_BARS} bars reached`);
-            return;
-          }
-          const src = state.chords[state.selectedBarIndex] || state.chords[state.chords.length - 1];
-          const insertAt = Math.min(state.chords.length, state.selectedBarIndex + 1);
-          state.chords.splice(insertAt, 0, { ...src });
-          state.selectedBarIndex = insertAt;
-          recomputeAll();
-          auditionBar(insertAt);
-          showToast(`Added Bar ${insertAt + 1} (${state.chords.length}/${MAX_BARS} bars)`);
-        });
-      }
-
-      if ($('btn-duplicate-bar')) {
-        $('btn-duplicate-bar').addEventListener('click', () => {
-          if (state.chords.length >= MAX_BARS) {
-            showToast(`Maximum ${MAX_BARS} bars reached`);
-            return;
-          }
-          const src = state.chords[state.selectedBarIndex];
-          if (!src) return;
-          const insertAt = state.selectedBarIndex + 1;
-          state.chords.splice(insertAt, 0, { ...src });
-          state.selectedBarIndex = insertAt;
-          recomputeAll();
-          auditionBar(insertAt);
-          showToast(`Duplicated into Bar ${insertAt + 1}`);
-        });
-      }
-
-      if ($('btn-remove-bar')) {
-        $('btn-remove-bar').addEventListener('click', () => {
-          if (state.chords.length <= 2) {
-            showToast('Keep at least 2 bars');
-            return;
-          }
-          const removedIdx = state.selectedBarIndex;
-          state.chords.splice(removedIdx, 1);
-          state.selectedBarIndex = Math.min(removedIdx, state.chords.length - 1);
-          const totalBeats = Math.max(1, getTotalBeats());
-          if (state.currentBeat >= totalBeats) state.currentBeat = 0;
-          recomputeAll();
-          showToast(`Removed Bar ${removedIdx + 1} (${state.chords.length}/${MAX_BARS} bars)`);
-        });
-      }
-
-      if ($('btn-move-left')) {
-        $('btn-move-left').addEventListener('click', () => {
-          const i = state.selectedBarIndex;
-          if (i <= 0) return;
-          const tmp = state.chords[i - 1];
-          state.chords[i - 1] = state.chords[i];
-          state.chords[i] = tmp;
-          state.selectedBarIndex = i - 1;
-          recomputeAll();
-          showToast(`Moved to Bar ${state.selectedBarIndex + 1}`);
-        });
-      }
-
-      if ($('btn-move-right')) {
-        $('btn-move-right').addEventListener('click', () => {
-          const i = state.selectedBarIndex;
-          if (i >= state.chords.length - 1) return;
-          const tmp = state.chords[i + 1];
-          state.chords[i + 1] = state.chords[i];
-          state.chords[i] = tmp;
-          state.selectedBarIndex = i + 1;
-          recomputeAll();
-          showToast(`Moved to Bar ${state.selectedBarIndex + 1}`);
-        });
-      }
-
-      if ($('btn-export-midi')) {
-        $('btn-export-midi').addEventListener('click', exportProgressionMidi);
-      }
-
-      if ($('btn-import-midi') && $('midi-file-input')) {
-        $('btn-import-midi').addEventListener('click', () => $('midi-file-input').click());
-        $('midi-file-input').addEventListener('change', handleMidiFileSelected);
-      }
-
-      if ($('btn-export-video')) {
-        $('btn-export-video').addEventListener('click', exportTikTokShortMp4Video);
-      }
 
       if ($('timbre-select')) {
         $('timbre-select').addEventListener('change', (e) => {
           synth.init();
           synth.applyTimbre(e.target.value);
-          const label = e.target.selectedOptions[0]?.text || 'Synth';
-          setText('canvas-timbre-tag', label.toUpperCase());
-          if (!state.isPlaying) {
+          const opt = e.target.selectedOptions[0];
+          if (opt) setText('canvas-timbre-tag', opt.text.toUpperCase());
+          showToast(`Synth: ${opt ? opt.text : e.target.value}`);
+          if (state.isPlaying) {
+            const sweepState = evaluateVoiceSweepAtBeat(state.currentBeat);
+            synth.updateContinuousPitch(sweepState.midis, sweepState.sweepIntensity, false);
+          } else {
             auditionBar(state.selectedBarIndex);
           }
-          showToast(`Synth: ${label}`);
         });
       }
 
@@ -5520,77 +5160,134 @@
         });
       }
 
-      if (canvas) {
-        let wasPlayingBeforeScrub = false;
-        let activePointerId = null;
+      if ($('btn-add-bar')) $('btn-add-bar').addEventListener('click', addBar);
+      if ($('btn-duplicate-bar')) $('btn-duplicate-bar').addEventListener('click', duplicateSelectedBar);
+      if ($('btn-remove-bar')) $('btn-remove-bar').addEventListener('click', removeSelectedBar);
+      if ($('btn-move-left')) $('btn-move-left').addEventListener('click', () => moveSelectedBar(-1));
+      if ($('btn-move-right')) $('btn-move-right').addEventListener('click', () => moveSelectedBar(1));
+      if ($('btn-export-midi')) $('btn-export-midi').addEventListener('click', exportMidiFile);
 
-        canvas.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          e.preventDefault();
+      if ($('btn-import-midi') && $('midi-file-input')) {
+        $('btn-import-midi').addEventListener('click', () => {
+          $('midi-file-input').value = '';
+          $('midi-file-input').click();
+        });
+        $('midi-file-input').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleMidiFileSelected(f);
+        });
+      }
+
+      if ($('btn-export-video')) $('btn-export-video').addEventListener('click', exportTikTokVideo);
+      if ($('btn-cancel-export')) {
+        $('btn-cancel-export').addEventListener('click', () => {
+          state.exportCancelled = true;
+        });
+      }
+
+      if (canvasFrame) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchGestureMode = null;
+
+        canvasFrame.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
           synth.init();
-          activePointerId = e.pointerId;
-          try {
-            canvas.setPointerCapture(e.pointerId);
-          } catch (_err) {
-          }
           state.isScrubbing = true;
-          wasPlayingBeforeScrub = state.isPlaying;
-          if (state.isPlaying) {
-            state.isPlaying = false;
-            state.lastFrameTime = null;
-          }
           scrubToClientX(e.clientX);
         });
 
-        canvas.addEventListener('pointermove', (e) => {
+        window.addEventListener('mousemove', (e) => {
           if (!state.isScrubbing) return;
-          if (activePointerId !== null && e.pointerId !== activePointerId) return;
           scrubToClientX(e.clientX);
         });
 
-        const endScrub = (e) => {
+        window.addEventListener('mouseup', () => {
           if (!state.isScrubbing) return;
-          if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
-          if (activePointerId !== null && canvas.hasPointerCapture && canvas.hasPointerCapture(activePointerId)) {
-            try {
-              canvas.releasePointerCapture(activePointerId);
-            } catch (_err) {
+          state.isScrubbing = false;
+          if (!state.isPlaying) synth.silence();
+        });
+
+        canvasFrame.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length === 0) return;
+          const t = e.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          touchGestureMode = null;
+          synth.init();
+        }, { passive: true });
+
+        canvasFrame.addEventListener('touchmove', (e) => {
+          if (!e.touches || e.touches.length === 0) return;
+          const t = e.touches[0];
+          const dx = Math.abs(t.clientX - touchStartX);
+          const dy = Math.abs(t.clientY - touchStartY);
+
+          if (!touchGestureMode && (dx > 8 || dy > 8)) {
+            touchGestureMode = dx >= dy ? 'scrub' : 'scroll';
+            if (touchGestureMode === 'scrub') {
+              state.isScrubbing = true;
             }
           }
-          activePointerId = null;
-          state.isScrubbing = false;
-          if (wasPlayingBeforeScrub) {
-            startPlayback();
-          } else {
-            synth.silence();
+
+          if (touchGestureMode === 'scrub') {
+            if (e.cancelable) e.preventDefault();
+            scrubToClientX(t.clientX);
           }
+        }, { passive: false });
+
+        const endTouchScrub = () => {
+          if (state.isScrubbing) {
+            state.isScrubbing = false;
+            if (!state.isPlaying) synth.silence();
+          }
+          touchGestureMode = null;
         };
 
-        canvas.addEventListener('pointerup', endScrub);
-        canvas.addEventListener('pointercancel', endScrub);
+        canvasFrame.addEventListener('touchend', endTouchScrub, { passive: true });
+        canvasFrame.addEventListener('touchcancel', endTouchScrub, { passive: true });
       }
 
       window.addEventListener('keydown', (e) => {
-        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+
         if (e.code === 'Space') {
           e.preventDefault();
           if (state.isPlaying) pausePlayback();
           else startPlayback();
         } else if (e.key === 'g' || e.key === 'G') {
           e.preventDefault();
+          synth.init();
           generateProgression();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state.selectedBarIndex = Math.max(0, state.selectedBarIndex - 1);
+          syncEditorControls();
+          renderChordBarStrip();
+          auditionBar(state.selectedBarIndex);
+          renderCanvas();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          state.selectedBarIndex = Math.min(state.chords.length - 1, state.selectedBarIndex + 1);
+          syncEditorControls();
+          renderChordBarStrip();
+          auditionBar(state.selectedBarIndex);
+          renderCanvas();
         }
       });
 
       window.addEventListener('resize', () => {
         applyMobileOptimizations();
-        recomputeAll();
+        resizeCanvas();
+        renderCanvas();
       });
     }
 
     function initApp() {
       applyMobileOptimizations();
       wireEvents();
+      syncRangeSliderFills();
       recomputeAll();
       requestAnimationFrame(animationLoop);
     }

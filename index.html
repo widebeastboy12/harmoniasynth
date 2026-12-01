@@ -9,16 +9,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
+    if (typeof window.tailwind !== 'undefined') {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
           }
         }
-      }
-    };
+      };
+    }
   </script>
   <style>
     :root {
@@ -1460,6 +1462,31 @@
       return 'slash';
     }
 
+    function applyInversionToChord(chord, invType) {
+      if (!chord) return;
+      const preferSharps = shouldUseSharps();
+      const rootPc = noteToPc(chord.root);
+      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
+      const intervals = def.intervals || [0, 4, 7, 11];
+
+      if (!invType || invType === 'root') {
+        delete chord.bass;
+        return;
+      }
+
+      const targetIndex = invType === '1st' ? 1 : invType === '2nd' ? 2 : 3;
+      const chosenInterval = intervals[targetIndex] !== undefined
+        ? intervals[targetIndex]
+        : intervals[intervals.length - 1];
+      const bassPc = (((rootPc + chosenInterval) % 12) + 12) % 12;
+
+      if (bassPc === rootPc) {
+        delete chord.bass;
+      } else {
+        chord.bass = pcToNote(bassPc, preferSharps);
+      }
+    }
+
     function getRomanNumeral(chord) {
       const keyPc = noteToPc(state.key);
       const rootPc = noteToPc(chord.root);
@@ -2005,6 +2032,59 @@
       return map[q] || 'Color: 7th';
     }
 
+    function getResolutionTriadQuality(targetRoot, scaleName = state.scale) {
+      const minorScales = new Set(['minor', 'dorian', 'phrygian', 'locrian', 'harmonic_minor', 'melodic_minor', 'minor_pentatonic']);
+      if (minorScales.has(scaleName)) return 'min';
+      const keyPc = noteToPc(state.key);
+      const rootPc = noteToPc(targetRoot);
+      const scale = SCALES[scaleName] || SCALES.major;
+      const semitones = ((rootPc - keyPc) + 12) % 12;
+      const degIdx = scale.intervals.indexOf(semitones);
+      if (degIdx !== -1 && scale.qualities[degIdx]) {
+        const q = scale.qualities[degIdx];
+        if (q.startsWith('m') && !q.startsWith('maj')) return 'min';
+      }
+      return 'maj';
+    }
+
+    function enforceResolutionBeforeUnisons(chords, scaleName = state.scale) {
+      if (!Array.isArray(chords) || chords.length === 0) return chords;
+      const out = [];
+      for (let i = 0; i < chords.length; i++) {
+        const curr = { ...chords[i] };
+        if (curr.quality === 'root') {
+          const prev = out[out.length - 1];
+          const resQuality = getResolutionTriadQuality(curr.root, scaleName);
+          const alreadyResolved = prev &&
+            noteToPc(prev.root) === noteToPc(curr.root) &&
+            (prev.quality === 'maj' || prev.quality === 'min') &&
+            !getEffectiveBassNote(prev);
+
+          if (!alreadyResolved) {
+            const totalBeats = Number(curr.beats || 4);
+            if (totalBeats >= 2) {
+              const splitA = Math.max(1, Math.floor(totalBeats / 2));
+              const splitB = Math.max(1, totalBeats - splitA);
+              out.push({
+                root: curr.root,
+                quality: resQuality,
+                beats: splitA
+              });
+              curr.beats = splitB;
+            } else {
+              out.push({
+                root: curr.root,
+                quality: resQuality,
+                beats: 2
+              });
+            }
+          }
+        }
+        out.push(curr);
+      }
+      return out.slice(0, MAX_BARS);
+    }
+
     function buildStartingKeyChord(keyRoot, scaleName = state.scale, preferSharps = shouldUseSharps()) {
       const rootLabel = formatNoteName(keyRoot, preferSharps);
       const scale = SCALES[scaleName] || SCALES.major;
@@ -2051,6 +2131,7 @@
 
       const splitIndex = Math.max(1, Math.floor(desiredCount / 2));
       const combinedChords = [];
+      const modDegOrder = [0, 3, 4, 5, 1, 2];
 
       for (let i = 0; i < desiredCount; i++) {
         const src = sourceTemplate[i % sourceTemplate.length];
@@ -2058,19 +2139,31 @@
         if (i === 0) {
           combinedChords.push({ ...startingChord, beats: barBeats });
         } else if (i < splitIndex) {
-          const startDegIdx = i % scale.intervals.length;
-          const startDegRoot = pcToNote((fromPc + scale.intervals[startDegIdx]) % 12, resolvedFrom.preferSharps);
-          const startDegQual = scale.qualities[startDegIdx] || src.quality;
+          const degIdx = modDegOrder[i % modDegOrder.length] % scale.intervals.length;
+          const startDegRoot = pcToNote((fromPc + scale.intervals[degIdx]) % 12, resolvedFrom.preferSharps);
+          const startDegQual = scale.qualities[degIdx] || src.quality;
           combinedChords.push({
-            root: i === 1 ? startDegRoot : formatNoteName(src.root, resolvedFrom.preferSharps),
-            quality: i === 1 ? startDegQual : src.quality,
+            root: startDegRoot,
+            quality: startDegQual,
             beats: barBeats
           });
         } else {
-          const nextRoot = pcToNote((noteToPc(src.root) + shiftSemis) % 12, preferSharps);
-          const updated = { ...src, root: nextRoot, beats: barBeats };
+          const degIdx = modDegOrder[(i - splitIndex) % modDegOrder.length] % scale.intervals.length;
+          const targetDegRoot = pcToNote((toPc + scale.intervals[degIdx]) % 12, preferSharps);
+          const targetDegQual = scale.qualities[degIdx] || src.quality;
+          const shiftedRoot = pcToNote((noteToPc(src.root) + shiftSemis) % 12, preferSharps);
+          const prevAdded = combinedChords[i - 1];
+          const sameAsPrev = prevAdded &&
+            noteToPc(prevAdded.root) === noteToPc(shiftedRoot) &&
+            prevAdded.quality === targetDegQual;
+
+          const updated = {
+            root: sameAsPrev ? targetDegRoot : shiftedRoot,
+            quality: targetDegQual,
+            beats: barBeats
+          };
           const slashBass = getEffectiveBassNote(src);
-          if (slashBass) {
+          if (slashBass && noteToPc(slashBass) !== noteToPc(updated.root)) {
             updated.bass = pcToNote((noteToPc(slashBass) + shiftSemis) % 12, preferSharps);
           }
           combinedChords.push(updated);
@@ -3744,6 +3837,7 @@
         const template = activePreset.chords;
         const isMinorMode = ['minor', 'dorian', 'harmonic_minor'].includes(scaleName);
         const generatedFromPreset = [];
+        const altDegrees = [0, 3, 4, 5, 1, 2];
 
         for (let i = 0; i < targetBarCount; i++) {
           const tpl = template[i % template.length];
@@ -3751,9 +3845,22 @@
           const isPenultimateCadenceBar = i === targetBarCount - 2;
           const isCadenceAnchor = isFinalCadenceBar || isPenultimateCadenceBar;
 
-          const newRootPc = (noteToPc(tpl.root) + transposeSemis) % 12;
-          const newRoot = pcToNote(newRootPc, preferSharps);
+          let newRootPc = (noteToPc(tpl.root) + transposeSemis) % 12;
           let quality = tpl.quality;
+
+          // Avoid lingering on the exact same root/quality across consecutive bars
+          const prev1 = generatedFromPreset[i - 1];
+          const prev2 = generatedFromPreset[i - 2];
+          const repeatsPrev1 = prev1 && noteToPc(prev1.root) === newRootPc && prev1.quality === quality;
+          const repeatsPrev2 = prev2 && noteToPc(prev2.root) === newRootPc && prev2.quality === quality;
+
+          if (!isFinalCadenceBar && (repeatsPrev1 || repeatsPrev2)) {
+            const pickDeg = altDegrees[(i + 1) % altDegrees.length] % scale.intervals.length;
+            newRootPc = (keyPc + scale.intervals[pickDeg]) % 12;
+            quality = scale.qualities[pickDeg] || quality;
+          }
+
+          const newRoot = pcToNote(newRootPc, preferSharps);
 
           if (scaleSel !== 'random' && newRootPc === keyPc) {
             if (isMinorMode && quality === 'maj') quality = 'min';
@@ -3828,11 +3935,32 @@
         const chosenDurations = durationPools[Math.floor(Math.random() * durationPools.length)];
 
         for (let i = 0; i < chosenDegrees.length && generatedChords.length < targetBarCount - 1; i++) {
-          const deg = chosenDegrees[i] % scale.intervals.length;
-          const degPc = (keyPc + scale.intervals[deg]) % 12;
+          let deg = chosenDegrees[i] % scale.intervals.length;
+          let degPc = (keyPc + scale.intervals[deg]) % 12;
+          let quality = scale.qualities[deg] || 'maj7';
+
+          // Prevent back-to-back or over-repeated identical chords
+          const prevA = generatedChords[generatedChords.length - 1];
+          const prevB = generatedChords[generatedChords.length - 2];
+          if (
+            (prevA && noteToPc(prevA.root) === degPc && prevA.quality === quality) ||
+            (prevB && noteToPc(prevB.root) === degPc && prevB.quality === quality)
+          ) {
+            const altCandidates = [0, 1, 2, 3, 4, 5, 6]
+              .map((d) => d % scale.intervals.length)
+              .filter((d) => {
+                const altPc = (keyPc + scale.intervals[d]) % 12;
+                return altPc !== degPc && (!prevA || noteToPc(prevA.root) !== altPc);
+              });
+            if (altCandidates.length > 0) {
+              deg = altCandidates[Math.floor(Math.random() * altCandidates.length)];
+              degPc = (keyPc + scale.intervals[deg]) % 12;
+              quality = scale.qualities[deg] || quality;
+            }
+          }
+
           const root = pcToNote(degPc, preferSharps);
 
-          let quality = scale.qualities[deg] || 'maj7';
           if (isChoraleStyle) {
             if (deg === 4) quality = Math.random() < 0.5 ? '7' : 'sus4';
             else if (['maj7', '7'].includes(quality)) quality = Math.random() < 0.65 ? 'maj' : 'maj7';
@@ -3862,7 +3990,7 @@
         : 'root';
       generatedChords.push({ root: keyRoot, quality: tonicQuality, beats: 4 });
 
-      state.chords = generatedChords;
+      state.chords = enforceResolutionBeforeUnisons(generatedChords, scaleName);
       state.selectedBarIndex = 0;
       state.currentBeat = 0;
       state.playingBarIndex = 0;
@@ -4872,6 +5000,9 @@
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
           chord.quality = e.target.value;
+          if (chord.quality === 'root') {
+            state.chords = enforceResolutionBeforeUnisons(state.chords, state.scale);
+          }
           recomputeAll();
           auditionBar(state.selectedBarIndex);
         });
@@ -4881,7 +5012,7 @@
         $('edit-beats').addEventListener('change', (e) => {
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
-          chord.beats = Number(e.target.value);
+          chord.beats = Number(e.target.value) || 4;
           recomputeAll();
         });
       }
@@ -4890,26 +5021,10 @@
         btn.addEventListener('click', () => {
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
-          const inv = btn.dataset.inv;
-          const rootPc = noteToPc(chord.root);
-          const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
-          const preferSharps = shouldUseSharps();
-
-          if (inv === 'root') {
-            delete chord.bass;
-          } else if (inv === '1st') {
-            const iv = def.intervals[1] ?? 4;
-            chord.bass = pcToNote((rootPc + iv) % 12, preferSharps);
-          } else if (inv === '2nd') {
-            const iv = def.intervals[2] ?? 7;
-            chord.bass = pcToNote((rootPc + iv) % 12, preferSharps);
-          } else if (inv === '3rd') {
-            const iv = def.intervals[3] ?? 10;
-            chord.bass = pcToNote((rootPc + iv) % 12, preferSharps);
-          }
-
+          applyInversionToChord(chord, btn.dataset.inv || 'root');
           recomputeAll();
           auditionBar(state.selectedBarIndex);
+          showToast(`Voicing: ${formatChordSymbol(chord)}`);
         });
       });
 
@@ -4917,14 +5032,15 @@
         $('edit-bass').addEventListener('change', (e) => {
           const chord = state.chords[state.selectedBarIndex];
           if (!chord) return;
-          const val = e.target.value;
-          if (val === 'auto') {
+          const chosen = e.target.value;
+          if (!chosen || chosen === 'auto') {
             delete chord.bass;
           } else {
-            chord.bass = val;
+            chord.bass = chosen;
           }
           recomputeAll();
           auditionBar(state.selectedBarIndex);
+          showToast(`Bass: ${formatChordSymbol(chord)}`);
         });
       }
 

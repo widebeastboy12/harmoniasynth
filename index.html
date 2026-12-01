@@ -4616,24 +4616,29 @@
       if (extText) {
         targetCtx.fillStyle = theme.ink;
         targetCtx.font = '600 72px "Inter", sans-serif';
-        targetCtx.fillText(extText, symbolStartX + rootW + 4, 92);
+        targetCtx.fillText(extText, symbolStartX + rootW + 4, 78);
       }
-
-      targetCtx.textAlign = 'center';
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '600 28px "Inter", sans-serif';
-      targetCtx.fillText(`Bar ${segInfo.index + 1}/${state.chords.length} \u2022 ${getRomanNumeral(chord)}`, W * 0.5, 184);
       targetCtx.restore();
 
-      // Middle Voice-Leading Sweep Canvas spanning full width seamlessly
+      // Middle Voice-Leading Sweep Canvas spanning full width with ~2 chords visible at a time and scrolling smoothly
       const ribbonTop = 236;
       const ribbonH = 1090;
+      const totalBeats = Math.max(1, getTotalBeats());
+      const visibleBeatsWindow = 8; // ~2 four-beat chords visible on screen at once
+      const windowStartBeat = totalBeats <= visibleBeatsWindow
+        ? 0
+        : Math.max(0, Math.min(totalBeats - visibleBeatsWindow, beatPos - visibleBeatsWindow * 0.35));
+      const windowEndBeat = windowStartBeat + Math.min(totalBeats, visibleBeatsWindow);
+      const windowSpanBeats = Math.max(0.5, windowEndBeat - windowStartBeat);
+      const virtualFullW = Math.max(W, (totalBeats / windowSpanBeats) * (W - 72) + 72);
+      const scrollOffsetX = ((windowStartBeat / totalBeats) * Math.max(40, virtualFullW - 72));
+
       targetCtx.save();
       targetCtx.beginPath();
       targetCtx.rect(0, ribbonTop, W, ribbonH);
       targetCtx.clip();
-      targetCtx.translate(0, ribbonTop);
-      renderCanvasToContext(targetCtx, W, ribbonH, {
+      targetCtx.translate(-scrollOffsetX, ribbonTop);
+      renderCanvasToContext(targetCtx, virtualFullW, ribbonH, {
         padX: 36,
         topPad: 110,
         bottomPad: 86,
@@ -4727,6 +4732,8 @@
         const mediaStream = new MediaStream(combinedTracks);
         const mimeCandidates = [
           'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1.4D401E,mp4a.40.2',
+          'video/mp4;codecs=h264,aac',
           'video/mp4',
           'video/webm;codecs=vp9,opus',
           'video/webm;codecs=vp8,opus',
@@ -4734,7 +4741,7 @@
         ];
         const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
         const isMp4 = mimeType.includes('mp4');
-        const recorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+        const recorder = new MediaRecorder(mediaStream, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
         const chunks = [];
 
         recorder.ondataavailable = (ev) => {
@@ -4785,7 +4792,8 @@
 
         const recordedChunks = await donePromise;
         if (!state.exportCancelled && recordedChunks.length > 0) {
-          const blob = new Blob(recordedChunks, { type: mimeType || 'video/mp4' });
+          const finalMime = isMp4 ? 'video/mp4' : (mimeType || 'video/mp4');
+          const blob = new Blob(recordedChunks, { type: finalMime });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           const safeKey = state.key.replace(/[^a-zA-Z0-9#b]/g, '');

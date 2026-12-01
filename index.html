@@ -178,6 +178,38 @@
     .timeline-scroll::-webkit-scrollbar-thumb:hover {
       background: rgba(31, 36, 43, 0.36);
     }
+
+    /* Mobile device optimizations when .is-mobile-device is detected */
+    body.is-mobile-device {
+      background-attachment: scroll;
+    }
+
+    body.is-mobile-device .glass-surface {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    body.is-mobile-device input,
+    body.is-mobile-device select {
+      font-size: 16px;
+    }
+
+    body.is-mobile-device #canvas-frame {
+      height: 255px;
+      touch-action: pan-y;
+    }
+
+    body.is-mobile-device #chord-bar-strip {
+      max-height: 156px;
+    }
+
+    body.is-mobile-device .inv-btn,
+    body.is-mobile-device .dur-btn {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
@@ -1382,6 +1414,85 @@
     const MIN_MIDI = 38;
     const MAX_MIDI = 76;
 
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function setText(id, val) {
+      const el = $(id);
+      if (el) el.textContent = String(val);
+    }
+
+    function getTotalBeats() {
+      if (!Array.isArray(state.chords) || state.chords.length === 0) return 16;
+      return state.chords.reduce((sum, c) => sum + Math.max(0.25, Number(c.beats || 4)), 0);
+    }
+
+    function formatBeats(beats) {
+      const n = Number(beats || 0);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    function getEffectiveBassNote(chord) {
+      if (!chord || !chord.bass || chord.bass === 'auto' || chord.bass === 'root') return null;
+      return formatNoteName(chord.bass, shouldUseSharps());
+    }
+
+    function getChordInversionType(chord) {
+      if (!chord) return 'root';
+      const customBass = getEffectiveBassNote(chord);
+      if (customBass && noteToPc(customBass) !== noteToPc(chord.root)) {
+        return 'slash';
+      }
+      if (chord.inversion && ['root', '1st', '2nd', '3rd', 'slash'].includes(chord.inversion)) {
+        return chord.inversion;
+      }
+      return 'root';
+    }
+
+    function applyInversionToChord(chord, invType = 'root') {
+      if (!chord) return;
+      chord.inversion = invType;
+      if (invType === 'root') {
+        delete chord.bass;
+        return;
+      }
+      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
+      const rootPc = noteToPc(chord.root);
+      const preferSharps = shouldUseSharps();
+      const invIndexMap = { '1st': 1, '2nd': 2, '3rd': 3 };
+      const idx = invIndexMap[invType] ?? 0;
+      const interval = def.intervals[idx] ?? def.intervals[def.intervals.length - 1] ?? 0;
+      const bassPc = (rootPc + interval) % 12;
+      if (bassPc === rootPc) {
+        delete chord.bass;
+      } else {
+        chord.bass = pcToNote(bassPc, preferSharps);
+      }
+    }
+
+    function formatChordSymbol(chord) {
+      if (!chord) return 'Cmaj7';
+      const preferSharps = shouldUseSharps();
+      const rootDisp = formatNoteName(chord.root, preferSharps);
+      const suffix = CHORD_DEFS[chord.quality]?.suffix ?? '';
+      const slashBass = getEffectiveBassNote(chord);
+      return slashBass ? `${rootDisp}${suffix}/${slashBass}` : `${rootDisp}${suffix}`;
+    }
+
+    function detectMobileDevice() {
+      try {
+        const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+        const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+        const ipadDesktopMode = navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1;
+        const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+        const narrowViewport = Math.min(window.innerWidth || 0, window.screen?.width || 0) <= 768;
+        return Boolean(uaMobile || ipadDesktopMode || (coarsePointer && narrowViewport));
+      } catch (_err) {
+        return false;
+      }
+    }
+
     const state = {
       key: 'C',
       scale: 'major',
@@ -1394,6 +1505,7 @@
       gradientSeed: 482719,
       gradientIntensity: 1.0,
       modulationLabel: null,
+      isMobile: detectMobileDevice(),
       chords: JSON.parse(JSON.stringify(PRESETS.jazz_classic.chords)),
       voicedChords: [],
       selectedBarIndex: 0,
@@ -1412,78 +1524,13 @@
       exportCancelled: false
     };
 
-    function $(id) {
-      return document.getElementById(id);
-    }
-
-    function setText(id, val) {
-      const el = $(id);
-      if (el) el.textContent = String(val);
-    }
-
-    function getTotalBeats() {
-      return state.chords.reduce((sum, c) => sum + Number(c.beats || 4), 0);
-    }
-
-    function formatBeats(val) {
-      return Number.isInteger(val) ? String(val) : val.toFixed(1);
-    }
-
-    function getEffectiveBassNote(chord) {
-      if (!chord || !chord.bass || chord.bass === 'root') return null;
-      const preferSharps = shouldUseSharps();
-      const formattedBass = formatNoteName(chord.bass, preferSharps);
-      const formattedRoot = formatNoteName(chord.root, preferSharps);
-      return noteToPc(formattedBass) === noteToPc(formattedRoot) && formattedBass === formattedRoot
-        ? null
-        : formattedBass;
-    }
-
-    function formatChordSymbol(chord) {
-      if (!chord) return 'Cmaj7';
-      const preferSharps = shouldUseSharps();
-      const rootDisp = formatNoteName(chord.root, preferSharps);
-      const suffix = CHORD_DEFS[chord.quality]?.suffix || '';
-      const slashBass = getEffectiveBassNote(chord);
-      return slashBass ? `${rootDisp}${suffix}/${slashBass}` : `${rootDisp}${suffix}`;
-    }
-
-    function getChordInversionType(chord) {
-      const slashBass = getEffectiveBassNote(chord);
-      if (!slashBass) return 'root';
-      const rootPc = noteToPc(chord.root);
-      const bassPc = noteToPc(slashBass);
-      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
-      const semitoneDiff = ((bassPc - rootPc) + 12) % 12;
-
-      if (def.intervals[1] !== undefined && (def.intervals[1] % 12) === semitoneDiff) return '1st';
-      if (def.intervals[2] !== undefined && (def.intervals[2] % 12) === semitoneDiff) return '2nd';
-      if (def.intervals[3] !== undefined && (def.intervals[3] % 12) === semitoneDiff) return '3rd';
-      return 'slash';
-    }
-
-    function applyInversionToChord(chord, invType) {
-      if (!chord) return;
-      const preferSharps = shouldUseSharps();
-      const rootPc = noteToPc(chord.root);
-      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
-      const intervals = def.intervals || [0, 4, 7, 11];
-
-      if (!invType || invType === 'root') {
-        delete chord.bass;
-        return;
+    function applyMobileOptimizations() {
+      state.isMobile = detectMobileDevice();
+      if (document.body) {
+        document.body.classList.toggle('is-mobile-device', state.isMobile);
       }
-
-      const targetIndex = invType === '1st' ? 1 : invType === '2nd' ? 2 : 3;
-      const chosenInterval = intervals[targetIndex] !== undefined
-        ? intervals[targetIndex]
-        : intervals[intervals.length - 1];
-      const bassPc = (((rootPc + chosenInterval) % 12) + 12) % 12;
-
-      if (bassPc === rootPc) {
-        delete chord.bass;
-      } else {
-        chord.bass = pcToNote(bassPc, preferSharps);
+      if (state.isMobile && state.gradientIntensity > 0.85) {
+        applyGradientIntensity(0.85);
       }
     }
 
@@ -3004,13 +3051,15 @@
       if (!canvas || !canvasFrame || !canvasInnerTrack) return;
       const viewportRect = canvasFrame.getBoundingClientRect();
       const totalBeats = getTotalBeats();
+      const minBeatWidth = state.isMobile ? 42 : MIN_PX_PER_BEAT;
       const desiredTrackW = totalBeats > 16
-        ? Math.max(viewportRect.width, totalBeats * MIN_PX_PER_BEAT + 48)
+        ? Math.max(viewportRect.width, totalBeats * minBeatWidth + 48)
         : viewportRect.width;
 
       canvasInnerTrack.style.width = `${Math.max(100, desiredTrackW)}px`;
 
-      const dpr = window.devicePixelRatio || 1;
+      const maxDpr = state.isMobile ? 2 : 3;
+      const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
       const h = Math.max(120, viewportRect.height);
       canvas.width = Math.max(100, desiredTrackW) * dpr;
       canvas.height = h * dpr;
@@ -4769,6 +4818,7 @@
      */
     function bindEvents() {
       window.addEventListener('resize', () => {
+        applyMobileOptimizations();
         resizeCanvas();
         renderCanvas();
       });
@@ -5200,7 +5250,8 @@
     }
 
     function init() {
-      applyGradientIntensity(1.0);
+      applyMobileOptimizations();
+      applyGradientIntensity(state.isMobile ? 0.85 : 1.0);
       recomputeAll();
       bindEvents();
       requestAnimationFrame(animationLoop);

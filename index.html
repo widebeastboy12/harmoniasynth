@@ -4450,46 +4450,40 @@
     function drawGuitarChordChartOnCanvas(targetCtx, chord, cx, cy, w, h, theme) {
       targetCtx.save();
 
-      targetCtx.fillStyle = theme.surfaceStrong;
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 1.5;
-      targetCtx.beginPath();
-      targetCtx.roundRect(cx, cy, w, h, 18);
-      targetCtx.fill();
-      targetCtx.stroke();
-
       const data = getGuitarChordDiagramData(chord);
+      const gridInk = theme.isDark ? 'rgba(238, 242, 250, 0.28)' : 'rgba(31, 36, 43, 0.28)';
+      const dotFill = theme.isDark ? '#7FA6E8' : '#263D6E';
 
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '800 22px "Inter", sans-serif';
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '700 18px "JetBrains Mono", monospace';
       targetCtx.textAlign = 'center';
       targetCtx.textBaseline = 'top';
-      targetCtx.fillText(data.symbol, cx + w * 0.5, cy + 12, w - 20);
+      targetCtx.fillText('GUITAR', cx + w * 0.5, cy + 4);
 
-      const gridLeft = cx + 34;
-      const gridRight = cx + w - 24;
-      const gridTop = cy + 54;
-      const gridBottom = cy + h - 22;
-      const gridW = Math.max(60, gridRight - gridLeft);
-      const gridH = Math.max(70, gridBottom - gridTop);
+      const gridLeft = cx + Math.round(w * 0.2);
+      const gridRight = cx + Math.round(w * 0.8);
+      const gridTop = cy + 56;
+      const gridBottom = cy + h - 42;
+      const gridW = Math.max(90, gridRight - gridLeft);
+      const gridH = Math.max(100, gridBottom - gridTop);
       const numStrings = 6;
       const numFrets = 4;
       const strGap = gridW / (numStrings - 1);
       const fretGap = gridH / numFrets;
 
       if (data.startFret <= 1) {
-        targetCtx.fillStyle = theme.ink;
+        targetCtx.fillStyle = gridInk;
         targetCtx.fillRect(gridLeft - 1, gridTop - 3, gridW + 2, 5);
       } else {
         targetCtx.fillStyle = theme.muted;
-        targetCtx.font = '700 12px "JetBrains Mono", monospace';
+        targetCtx.font = '700 14px "JetBrains Mono", monospace';
         targetCtx.textAlign = 'right';
         targetCtx.textBaseline = 'middle';
-        targetCtx.fillText(`${data.startFret}fr`, gridLeft - 8, gridTop + fretGap * 0.5);
+        targetCtx.fillText(`${data.startFret}fr`, gridLeft - 10, gridTop + fretGap * 0.5);
       }
 
-      targetCtx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.24)' : 'rgba(31, 36, 43, 0.24)';
-      targetCtx.lineWidth = 1.4;
+      targetCtx.strokeStyle = gridInk;
+      targetCtx.lineWidth = 1.6;
       for (let f = 0; f <= numFrets; f++) {
         const fy = gridTop + f * fretGap;
         targetCtx.beginPath();
@@ -4500,8 +4494,8 @@
 
       for (let s = 0; s < numStrings; s++) {
         const sx = gridLeft + s * strGap;
-        targetCtx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.34)' : 'rgba(31, 36, 43, 0.34)';
-        targetCtx.lineWidth = 1.1 + s * 0.18;
+        targetCtx.strokeStyle = gridInk;
+        targetCtx.lineWidth = 1.4;
         targetCtx.beginPath();
         targetCtx.moveTo(sx, gridTop);
         targetCtx.lineTo(sx, gridBottom);
@@ -4510,30 +4504,41 @@
 
       data.frettedNotes.forEach((n, idx) => {
         const sx = gridLeft + idx * strGap;
+        const noteName = formatNoteName(
+          midiToNoteName([40, 45, 50, 55, 59, 64][idx] + Math.max(0, n.fret)),
+          shouldUseSharps()
+        );
+
         if (n.fret < 0) {
           targetCtx.strokeStyle = theme.muted;
-          targetCtx.lineWidth = 1.8;
-          const mY = gridTop - 10;
+          targetCtx.lineWidth = 2;
+          const mY = gridTop - 16;
           targetCtx.beginPath();
-          targetCtx.moveTo(sx - 4, mY - 4);
-          targetCtx.lineTo(sx + 4, mY + 4);
-          targetCtx.moveTo(sx + 4, mY - 4);
-          targetCtx.lineTo(sx - 4, mY + 4);
+          targetCtx.moveTo(sx - 6, mY - 6);
+          targetCtx.lineTo(sx + 6, mY + 6);
+          targetCtx.moveTo(sx + 6, mY - 6);
+          targetCtx.lineTo(sx - 6, mY + 6);
           targetCtx.stroke();
         } else if (n.fret === 0) {
-          targetCtx.strokeStyle = n.isRoot ? theme.accent : theme.ink;
-          targetCtx.lineWidth = 2;
+          targetCtx.strokeStyle = n.isRoot ? theme.accent : dotFill;
+          targetCtx.lineWidth = 2.4;
           targetCtx.beginPath();
-          targetCtx.arc(sx, gridTop - 10, 4.5, 0, Math.PI * 2);
+          targetCtx.arc(sx, gridTop - 16, 6.5, 0, Math.PI * 2);
           targetCtx.stroke();
         } else {
           const relFret = Math.max(1, Math.min(numFrets, n.fret - data.startFret + 1));
           const dotY = gridTop + (relFret - 0.5) * fretGap;
-          targetCtx.fillStyle = n.isRoot ? theme.accent : theme.ink;
+          targetCtx.fillStyle = n.isRoot ? theme.accent : dotFill;
           targetCtx.beginPath();
-          targetCtx.arc(sx, dotY, 7.5, 0, Math.PI * 2);
+          targetCtx.arc(sx, dotY, 12, 0, Math.PI * 2);
           targetCtx.fill();
         }
+
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = '700 18px "JetBrains Mono", monospace';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'top';
+        targetCtx.fillText(noteName, sx, gridBottom + 12);
       });
 
       targetCtx.restore();
@@ -4543,7 +4548,6 @@
       const theme = getActiveBackgroundTheme();
       const segInfo = getChordSegmentAtBeat(beatPos);
       const chord = segInfo.chord || state.chords[0];
-      const preferSharps = shouldUseSharps();
 
       targetCtx.clearRect(0, 0, W, H);
       const bgGrad = targetCtx.createLinearGradient(0, 0, W * 0.75, H);
@@ -4565,135 +4569,109 @@
       targetCtx.fillStyle = glowB;
       targetCtx.fillRect(0, 0, W, H);
 
-      targetCtx.save();
-      targetCtx.fillStyle = theme.surfaceStrong;
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.roundRect(44, 54, W - 88, 178, 28);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.font = '700 18px "JetBrains Mono", monospace';
-      targetCtx.textAlign = 'left';
-      targetCtx.textBaseline = 'top';
+      // Top Header: KEY (left), Large Active Chord (center), TEMPO (right)
       const resolvedKey = resolveSensibleKeySpelling(noteToPc(state.key), state.scale, state.spellingMode);
       const scaleLabel = SCALES[state.scale]?.label || state.scale;
-      targetCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel} \u2022 ${state.bpm} BPM`, 72, 76);
+      const sidePad = 48;
+
+      targetCtx.save();
+      targetCtx.textBaseline = 'top';
+
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '700 18px "JetBrains Mono", monospace';
+      targetCtx.fillText('KEY', sidePad, 68);
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '800 34px "Inter", sans-serif';
+      targetCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel}`, sidePad, 96, 300);
 
       targetCtx.textAlign = 'right';
       targetCtx.fillStyle = theme.muted;
-      targetCtx.fillText(`BAR ${segInfo.index + 1}/${state.chords.length}`, W - 72, 76);
+      targetCtx.font = '700 18px "JetBrains Mono", monospace';
+      targetCtx.fillText('TEMPO', W - sidePad, 68);
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '800 34px "Inter", sans-serif';
+      targetCtx.fillText(`${state.bpm} BPM`, W - sidePad, 96, 300);
+
+      const preferSharps = resolvedKey.preferSharps;
+      const rootDisp = formatNoteName(chord.root, preferSharps);
+      const suffix = CHORD_DEFS[chord.quality]?.suffix || '';
+      const slashBass = getEffectiveBassNote(chord);
+      const extText = `${suffix}${slashBass ? `/${slashBass}` : ''}`;
+
+      targetCtx.font = '900 116px "Inter", sans-serif';
+      const rootW = targetCtx.measureText(rootDisp).width;
+      targetCtx.font = '600 66px "Inter", sans-serif';
+      const extW = extText ? targetCtx.measureText(extText).width : 0;
+      const totalSymbolW = rootW + extW;
+      const symbolStartX = (W - totalSymbolW) * 0.5;
 
       targetCtx.textAlign = 'left';
       targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '900 58px "Inter", sans-serif';
-      targetCtx.fillText(formatChordSymbol(chord), 72, 108, W - 260);
+      targetCtx.font = '900 116px "Inter", sans-serif';
+      targetCtx.fillText(rootDisp, symbolStartX, 52);
 
-      targetCtx.textAlign = 'right';
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.font = '800 32px "JetBrains Mono", monospace';
-      targetCtx.fillText(getRomanNumeral(chord), W - 72, 124);
+      if (extText) {
+        targetCtx.fillStyle = theme.ink;
+        targetCtx.font = '600 66px "Inter", sans-serif';
+        targetCtx.fillText(extText, symbolStartX + rootW + 4, 92);
+      }
 
-      const voices = state.voicedChords[segInfo.index] || [];
-      targetCtx.textAlign = 'left';
+      targetCtx.textAlign = 'center';
       targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 20px "JetBrains Mono", monospace';
-      targetCtx.fillText(`VOICES: ${voices.map(m => midiToNoteName(m, preferSharps)).join('  ')}`, 72, 184, W - 144);
+      targetCtx.font = '600 28px "Inter", sans-serif';
+      targetCtx.fillText(`Bar ${segInfo.index + 1}/${state.chords.length} \u2022 ${getRomanNumeral(chord)}`, W * 0.5, 184);
       targetCtx.restore();
 
-      const ribbonBoxX = 44;
-      const ribbonBoxY = 256;
-      const ribbonBoxW = W - 88;
-      const ribbonBoxH = 650;
-
+      // Middle Voice-Leading Sweep Canvas spanning full width seamlessly
+      const ribbonTop = 236;
+      const ribbonH = 1090;
       targetCtx.save();
-      targetCtx.fillStyle = theme.surface;
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 2;
       targetCtx.beginPath();
-      targetCtx.roundRect(ribbonBoxX, ribbonBoxY, ribbonBoxW, ribbonBoxH, 28);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.beginPath();
-      targetCtx.roundRect(ribbonBoxX + 4, ribbonBoxY + 4, ribbonBoxW - 8, ribbonBoxH - 8, 24);
+      targetCtx.rect(0, ribbonTop, W, ribbonH);
       targetCtx.clip();
-      targetCtx.translate(ribbonBoxX + 4, ribbonBoxY + 4);
-      renderCanvasToContext(targetCtx, ribbonBoxW - 8, ribbonBoxH - 8, {
-        padX: 28,
-        topPad: 76,
-        bottomPad: 58,
+      targetCtx.translate(0, ribbonTop);
+      renderCanvasToContext(targetCtx, W, ribbonH, {
+        padX: 36,
+        topPad: 110,
+        bottomPad: 86,
         beatPos
       });
       targetCtx.restore();
 
-      const chartBoxX = 44;
-      const chartBoxY = 930;
-      const chartBoxW = W - 88;
-      const chartBoxH = 264;
-
-      targetCtx.save();
-      targetCtx.fillStyle = theme.surfaceStrong;
-      targetCtx.strokeStyle = theme.border;
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.roundRect(chartBoxX, chartBoxY, chartBoxW, chartBoxH, 28);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 16px "JetBrains Mono", monospace';
-      targetCtx.textAlign = 'left';
-      targetCtx.textBaseline = 'top';
-      targetCtx.fillText('GUITAR CHORD CHARTS', chartBoxX + 26, chartBoxY + 16);
-
-      const nextSegIdx = (segInfo.index + 1) % state.chords.length;
-      const nextChord = state.chords[nextSegIdx];
-      const cardW = (chartBoxW - 72) * 0.5;
-      const cardH = chartBoxH - 58;
-
-      drawGuitarChordChartOnCanvas(targetCtx, chord, chartBoxX + 24, chartBoxY + 42, cardW, cardH, theme);
-      drawGuitarChordChartOnCanvas(targetCtx, nextChord, chartBoxX + 48 + cardW, chartBoxY + 42, cardW, cardH, theme);
-      targetCtx.restore();
-
+      // Subtle progress bar directly above bottom dock
       const progRatio = Math.max(0, Math.min(1, progTimeSec / Math.max(0.1, totalDurationSec)));
       targetCtx.save();
-      targetCtx.fillStyle = 'rgba(255,255,255,0.12)';
-      targetCtx.fillRect(44, 1214, W - 88, 10);
+      targetCtx.fillStyle = theme.isDark ? 'rgba(238, 242, 250, 0.10)' : 'rgba(31, 36, 43, 0.10)';
+      targetCtx.fillRect(sidePad, 1344, W - sidePad * 2, 5);
       targetCtx.fillStyle = theme.accent;
-      targetCtx.fillRect(44, 1214, (W - 88) * progRatio, 10);
+      targetCtx.fillRect(sidePad, 1344, (W - sidePad * 2) * progRatio, 5);
       targetCtx.restore();
 
+      // Bottom Dock: Guitar Chord Diagram (left) + Harmonia Credit (right, no Link in Bio)
+      const bottomDockY = 1380;
+      const bottomDockH = 440;
+      const chartW = 460;
+
+      drawGuitarChordChartOnCanvas(targetCtx, chord, sidePad, bottomDockY, chartW, bottomDockH, theme);
+
+      const creditX = sidePad + chartW + 52;
+      const creditCenterY = bottomDockY + bottomDockH * 0.5;
       targetCtx.save();
-      targetCtx.fillStyle = theme.surfaceStrong;
-      targetCtx.strokeStyle = theme.accent;
-      targetCtx.lineWidth = 2;
-      const wmW = 280;
-      const wmH = 54;
-      const wmX = W - wmW - 44;
-      const wmY = H - wmH - 42;
-      targetCtx.beginPath();
-      targetCtx.roundRect(wmX, wmY, wmW, wmH, 16);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.beginPath();
-      targetCtx.arc(wmX + 24, wmY + wmH * 0.5, 7, 0, Math.PI * 2);
-      targetCtx.fill();
-
-      targetCtx.fillStyle = theme.ink;
-      targetCtx.font = '800 20px "Inter", sans-serif';
       targetCtx.textAlign = 'left';
       targetCtx.textBaseline = 'middle';
-      targetCtx.fillText('Harmonia', wmX + 42, wmY + wmH * 0.5 - 1);
 
       targetCtx.fillStyle = theme.muted;
-      targetCtx.font = '700 12px "JetBrains Mono", monospace';
-      targetCtx.textAlign = 'right';
-      targetCtx.fillText('9:16 TIKTOK', wmX + wmW - 16, wmY + wmH * 0.5);
+      targetCtx.font = '500 32px "Inter", sans-serif';
+      targetCtx.fillText('Made with', creditX, creditCenterY - 52);
+
+      targetCtx.fillStyle = theme.ink;
+      targetCtx.font = '900 54px "Inter", sans-serif';
+      targetCtx.fillText('Harmonia', creditX, creditCenterY + 6);
+
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = '500 30px "Inter", sans-serif';
+      targetCtx.fillText('Voice-Leading Studio', creditX, creditCenterY + 62);
       targetCtx.restore();
     }
 

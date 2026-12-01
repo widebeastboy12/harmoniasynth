@@ -3818,15 +3818,146 @@
       state.presetVibe = p.vibe || null;
       state.styleVibe = p.vibe || null;
       state.modulationLabel = null;
-      state.chords = JSON.parse(JSON.stringify(p.chords));
-      if (state.chords.length > 0) {
-        const lastIdx = state.chords.length - 1;
-        state.chords[lastIdx] = {
-          root: formatNoteName(state.chords[lastIdx].root, shouldUseSharps()),
-          quality: 'root',
-          beats: Number(state.chords[lastIdx].beats || 4)
+
+      const keyPc = noteToPc(p.key);
+      const preferSharps = resolveSensibleKeySpelling(keyPc, p.scale, state.spellingMode).preferSharps;
+      const n = (semis) => pcToNote((keyPc + semis + 120) % 12, preferSharps);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      if (presetKey.startsWith('cadence_')) {
+        // Build a varied chord progression first, then end specifically with the chosen cadence
+        const bodyCandidates = [
+          [
+            { root: n(0), quality: pick(['maj7', 'maj9']), beats: 4 },
+            { root: n(9), quality: pick(['m7', 'm9']), beats: 4 },
+            { root: n(2), quality: pick(['m7', 'm9']), beats: 4 },
+            { root: n(4), quality: 'm7', beats: 4 }
+          ],
+          [
+            { root: n(0), quality: 'maj9', beats: 4 },
+            { root: n(5), quality: pick(['maj7', 'maj9']), beats: 4 },
+            { root: n(9), quality: 'm7', beats: 4 },
+            { root: n(7), quality: 'add9', beats: 4 }
+          ],
+          [
+            { root: n(9), quality: pick(['m7', 'm9']), beats: 4 },
+            { root: n(5), quality: 'maj7', beats: 4 },
+            { root: n(0), quality: 'add9', beats: 4 },
+            { root: n(2), quality: 'm7', beats: 4 }
+          ],
+          [
+            { root: n(0), quality: 'maj7', beats: 4 },
+            { root: n(4), quality: 'm7', beats: 4 },
+            { root: n(5), quality: 'maj7', beats: 4 },
+            { root: n(9), quality: 'm9', beats: 4 }
+          ]
+        ];
+        const introBody = pick(bodyCandidates);
+
+        const cadenceEndings = {
+          cadence_authentic_pac: [
+            { root: n(5), quality: pick(['maj', 'maj7']), beats: 4 },
+            { root: n(7), quality: pick(['7', '13']), beats: 4 },
+            { root: n(0), quality: 'maj', beats: 4 }
+          ],
+          cadence_authentic_iac: [
+            { root: n(2), quality: 'm7', bass: n(5), beats: 4 },
+            { root: n(7), quality: '7', bass: n(4), beats: 4 },
+            { root: n(0), quality: pick(['maj7', 'maj9']), beats: 4 }
+          ],
+          cadence_plagal: [
+            { root: n(9), quality: 'm7', beats: 4 },
+            { root: n(5), quality: 'maj7', beats: 4 },
+            { root: n(0), quality: pick(['maj', 'maj9']), beats: 4 }
+          ],
+          cadence_minor_plagal: [
+            { root: n(5), quality: 'maj7', beats: 4 },
+            { root: n(5), quality: 'min', beats: 4 },
+            { root: n(0), quality: pick(['maj7', 'maj9']), beats: 4 }
+          ],
+          cadence_half: [
+            { root: n(9), quality: 'm7', beats: 4 },
+            { root: n(2), quality: 'm7', beats: 4 },
+            { root: n(7), quality: pick(['maj', 'sus4']), beats: 4 }
+          ],
+          cadence_deceptive: [
+            { root: n(5), quality: 'maj7', beats: 4 },
+            { root: n(7), quality: '7', beats: 4 },
+            { root: n(9), quality: pick(['m7', 'm9']), beats: 4 }
+          ],
+          cadence_phrygian_half: [
+            { root: n(10), quality: 'maj', beats: 4 },
+            { root: n(5), quality: 'min', bass: n(8), beats: 4 },
+            { root: n(7), quality: 'maj', beats: 4 }
+          ],
+          cadence_andalusian: [
+            { root: n(10), quality: 'maj', beats: 4 },
+            { root: n(8), quality: 'maj7', beats: 4 },
+            { root: n(7), quality: '7', beats: 4 }
+          ],
+          cadence_backdoor: [
+            { root: n(5), quality: 'm9', beats: 4 },
+            { root: n(10), quality: '13', beats: 4 },
+            { root: n(0), quality: 'maj9', beats: 4 }
+          ]
         };
+
+        const ending = cadenceEndings[presetKey] || p.chords.slice(-3);
+        state.chords = [...introBody, ...ending];
+      } else if (presetKey === 'slash_bass_walk') {
+        const walkVariants = [
+          [
+            { root: n(0), quality: pick(['maj', 'add9']), beats: 4 },
+            { root: n(7), quality: 'maj', bass: n(11), beats: 4 },
+            { root: n(9), quality: pick(['m7', 'm9']), beats: 4 },
+            { root: n(5), quality: '7', bass: n(9), beats: 2 },
+            { root: n(5), quality: 'maj7', beats: 2 },
+            { root: n(0), quality: 'maj', bass: n(4), beats: 4 },
+            { root: n(2), quality: 'm7', beats: 4 },
+            { root: n(7), quality: '7', bass: n(5), beats: 4 },
+            { root: n(0), quality: 'root', beats: 4 }
+          ],
+          [
+            { root: n(0), quality: 'maj7', beats: 4 },
+            { root: n(4), quality: 'm7', bass: n(11), beats: 4 },
+            { root: n(9), quality: 'm9', beats: 4 },
+            { root: n(7), quality: '7', bass: n(9), beats: 4 },
+            { root: n(5), quality: 'maj7', bass: n(7), beats: 4 },
+            { root: n(2), quality: 'm7', beats: 4 },
+            { root: n(7), quality: '13', beats: 4 },
+            { root: n(0), quality: 'root', beats: 4 }
+          ]
+        ];
+        state.chords = pick(walkVariants);
+      } else {
+        const baseChords = JSON.parse(JSON.stringify(p.chords));
+        const altQuals = ['maj7', 'maj9', 'm7', 'm9', 'add9', '6/9', '7', '13'];
+        state.chords = baseChords.map((c, idx) => {
+          const copy = { ...c };
+          if (idx > 0 && idx < baseChords.length - 1 && !getEffectiveBassNote(copy) && Math.random() < 0.35) {
+            if (copy.quality === 'maj' || copy.quality === 'maj7') {
+              copy.quality = pick(['maj7', 'maj9', 'add9', '6/9']);
+            } else if (copy.quality === 'min' || copy.quality === 'm7') {
+              copy.quality = pick(['m7', 'm9']);
+            } else if (copy.quality === '7') {
+              copy.quality = pick(['7', '13']);
+            } else if (Math.random() < 0.25) {
+              copy.quality = pick(altQuals);
+            }
+          }
+          return copy;
+        });
+
+        if (state.chords.length > 0 && presetKey !== 'extended_journey' && presetKey !== 'epic_24_suite') {
+          const lastIdx = state.chords.length - 1;
+          state.chords[lastIdx] = {
+            root: formatNoteName(state.chords[lastIdx].root, shouldUseSharps()),
+            quality: 'root',
+            beats: Number(state.chords[lastIdx].beats || 4)
+          };
+        }
       }
+
       state.selectedBarIndex = 0;
       state.currentBeat = 0;
       state.playingBarIndex = 0;

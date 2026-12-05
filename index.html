@@ -1491,60 +1491,84 @@
     const MIN_MIDI = 38;
     const MAX_MIDI = 76;
 
+    const _domCache = new Map();
     function $(id) {
-      return document.getElementById(id);
+      if (_domCache.has(id)) {
+        const cached = _domCache.get(id);
+        if (cached && cached.isConnected) return cached;
+      }
+      const el = document.getElementById(id);
+      if (el) _domCache.set(id, el);
+      return el;
     }
 
+    const _textCache = new Map();
     function setText(id, val) {
+      const str = String(val);
+      if (_textCache.get(id) === str) return;
       const el = $(id);
-      if (el) el.textContent = String(val);
+      if (el) {
+        el.textContent = str;
+        _textCache.set(id, str);
+      }
     }
 
     function getTotalBeats() {
-      if (!Array.isArray(state.chords) || state.chords.length === 0) return 16;
-      return state.chords.reduce((sum, c) => sum + Math.max(0.25, Number(c.beats || 4)), 0);
+      return state.chords.reduce((sum, c) => sum + Number(c.beats || 4), 0);
     }
 
-    function formatBeats(beats) {
-      const n = Number(beats || 0);
-      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    function formatBeats(b) {
+      return Number.isInteger(b) ? String(b) : b.toFixed(1);
     }
 
     function getEffectiveBassNote(chord) {
-      if (!chord || !chord.bass || chord.bass === 'auto' || chord.bass === 'root') return null;
-      return formatNoteName(chord.bass, shouldUseSharps());
+      if (!chord) return null;
+      if (chord.bass && chord.bass !== 'root' && chord.bass !== 'auto') {
+        const rootPc = noteToPc(chord.root);
+        const bassPc = noteToPc(chord.bass);
+        if (rootPc !== bassPc) {
+          return chord.bass.includes('/')
+            ? chord.bass
+            : formatNoteName(chord.bass, shouldUseSharps());
+        }
+      }
+      return null;
     }
 
     function getChordInversionType(chord) {
       if (!chord) return 'root';
-      const customBass = getEffectiveBassNote(chord);
-      if (customBass && noteToPc(customBass) !== noteToPc(chord.root)) {
-        return 'slash';
-      }
-      if (chord.inversion && ['root', '1st', '2nd', '3rd', 'slash'].includes(chord.inversion)) {
-        return chord.inversion;
-      }
-      return 'root';
+      const bassNote = getEffectiveBassNote(chord);
+      if (!bassNote) return 'root';
+      const rootPc = noteToPc(chord.root);
+      const bassPc = noteToPc(bassNote);
+      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
+      const tonePcs = def.intervals.map(iv => (rootPc + iv) % 12);
+      if (bassPc === tonePcs[1]) return '1st';
+      if (bassPc === tonePcs[2]) return '2nd';
+      if (bassPc === tonePcs[3] && tonePcs[3] !== rootPc) return '3rd';
+      return 'slash';
     }
 
-    function applyInversionToChord(chord, invType = 'root') {
+    function applyInversionToChord(chord, invType) {
       if (!chord) return;
-      chord.inversion = invType;
+      const preferSharps = shouldUseSharps();
+      const rootPc = noteToPc(chord.root);
+      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
       if (invType === 'root') {
         delete chord.bass;
+        chord.inversion = 'root';
         return;
       }
-      const def = CHORD_DEFS[chord.quality] || CHORD_DEFS.maj7;
-      const rootPc = noteToPc(chord.root);
-      const preferSharps = shouldUseSharps();
-      const invIndexMap = { '1st': 1, '2nd': 2, '3rd': 3 };
-      const idx = invIndexMap[invType] ?? 0;
-      const interval = def.intervals[idx] ?? def.intervals[def.intervals.length - 1] ?? 0;
-      const bassPc = (rootPc + interval) % 12;
-      if (bassPc === rootPc) {
+      const idxMap = { '1st': 1, '2nd': 2, '3rd': 3 };
+      const toneIdx = idxMap[invType] ?? 1;
+      const interval = def.intervals[toneIdx] ?? def.intervals[1] ?? 4;
+      const targetPc = (rootPc + interval) % 12;
+      if (targetPc === rootPc) {
         delete chord.bass;
+        chord.inversion = 'root';
       } else {
-        chord.bass = pcToNote(bassPc, preferSharps);
+        chord.bass = pcToNote(targetPc, preferSharps);
+        chord.inversion = invType;
       }
     }
 
@@ -1598,7 +1622,10 @@
       lastFrameTime: null,
       isScrubbing: false,
       auditionTimer: null,
-      exportCancelled: false
+      exportCancelled: false,
+      canvasDirty: true,
+      lastAudioSweepTime: 0,
+      lastRenderedBeat: -1
     };
 
     function applyMobileOptimizations() {
@@ -2209,12 +2236,10 @@
       const scale = SCALES[activeScaleName] || SCALES.major;
       const tonicQuality = scale.qualities?.[0] || 'maj7';
 
-      // Ensure the progression visibly and harmonically starts on Key 1 (source key)
       const startingChord = buildStartingKeyChord(resolvedFrom.rootLabel, activeScaleName, resolvedFrom.preferSharps);
       const normalizeModBeats = (b) => {
         const num = Number(b || 4);
         if (num <= 2) return 2;
-        if (num <= 4) return 4;
         return 4;
       };
       const sourceTemplate = state.chords.map((c) => ({ ...c, beats: normalizeModBeats(c.beats) }));
@@ -2225,7 +2250,6 @@
       const extraBars = Math.max(0, Number(addBarsCount) || 0);
       const desiredCount = Math.max(2, Math.min(MAX_BARS, baseCount + extraBars));
 
-      // First half stays anchored in Key 1 (source key), second half modulates to Key 2 (target key)
       const splitIndex = Math.max(1, Math.floor(desiredCount / 2));
       const combinedChords = [];
       const modDegOrder = [0, 3, 4, 5, 1, 2];
@@ -3105,12 +3129,17 @@
 
       canvasInnerTrack.style.width = `${Math.max(100, desiredTrackW)}px`;
 
-      const maxDpr = state.isMobile ? 2 : 3;
+      const maxDpr = state.isMobile ? 1.5 : 2;
       const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
       const h = Math.max(120, viewportRect.height);
-      canvas.width = Math.max(100, desiredTrackW) * dpr;
-      canvas.height = h * dpr;
+      const targetW = Math.floor(Math.max(100, desiredTrackW) * dpr);
+      const targetH = Math.floor(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      state.canvasDirty = true;
     }
 
     function ensurePlayheadVisible(playheadX, smooth = false) {
@@ -3526,6 +3555,8 @@
       const W = canvasInnerTrack.offsetWidth || canvasFrame.getBoundingClientRect().width || 600;
       const H = canvasFrame.getBoundingClientRect().height || 290;
       renderCanvasToContext(ctx, W, H, { beatPos: state.currentBeat });
+      state.canvasDirty = false;
+      state.lastRenderedBeat = state.currentBeat;
     }
 
     /**
@@ -3686,9 +3717,11 @@
     }
 
     function animationLoop(timestamp) {
+      let needsCanvasRedraw = state.canvasDirty;
+
       if (state.isPlaying) {
         if (state.lastFrameTime !== null) {
-          const dtSec = (timestamp - state.lastFrameTime) / 1000;
+          const dtSec = Math.min(0.1, (timestamp - state.lastFrameTime) / 1000);
           const beatsPerSec = state.bpm / 60;
           state.currentBeat += dtSec * beatsPerSec;
 
@@ -3709,8 +3742,11 @@
               triggerBarPlayback(seg);
             }
 
-            const sweepState = evaluateVoiceSweepAtBeat(state.currentBeat);
-            synth.updateContinuousPitch(sweepState.midis, sweepState.sweepIntensity, false);
+            if (timestamp - state.lastAudioSweepTime >= 16) {
+              state.lastAudioSweepTime = timestamp;
+              const sweepState = evaluateVoiceSweepAtBeat(state.currentBeat);
+              synth.updateContinuousPitch(sweepState.midis, sweepState.sweepIntensity, false);
+            }
 
             const wholeBeat = Math.floor(state.currentBeat);
             if (wholeBeat !== state.lastWholeBeat) {
@@ -3723,20 +3759,24 @@
           }
         }
         state.lastFrameTime = timestamp;
+        needsCanvasRedraw = true;
       }
 
-      const activeSeg = getChordSegmentAtBeat(state.currentBeat);
-      const beatInBar = (state.currentBeat - activeSeg.startBeat) + 1;
-      setText('transport-readout', `Bar ${activeSeg.index + 1}/${state.chords.length} \u2022 ${beatInBar.toFixed(1)}`);
+      if (needsCanvasRedraw || Math.abs(state.currentBeat - state.lastRenderedBeat) > 0.0005) {
+        const activeSeg = getChordSegmentAtBeat(state.currentBeat);
+        const beatInBar = (state.currentBeat - activeSeg.startBeat) + 1;
+        setText('transport-readout', `Bar ${activeSeg.index + 1}/${state.chords.length} \u2022 ${beatInBar.toFixed(1)}`);
 
-      if (state.isPlaying && canvasInnerTrack && canvasFrame) {
-        const totalBeats = Math.max(1, getTotalBeats());
-        const W = canvasInnerTrack.offsetWidth || canvasFrame.getBoundingClientRect().width || 600;
-        const playheadX = 24 + (state.currentBeat / totalBeats) * Math.max(40, W - 48);
-        ensurePlayheadVisible(playheadX, false);
+        if (state.isPlaying && canvasInnerTrack && canvasFrame) {
+          const totalBeats = Math.max(1, getTotalBeats());
+          const W = canvasInnerTrack.offsetWidth || canvasFrame.getBoundingClientRect().width || 600;
+          const playheadX = 24 + (state.currentBeat / totalBeats) * Math.max(40, W - 48);
+          ensurePlayheadVisible(playheadX, false);
+        }
+
+        renderCanvas();
       }
 
-      renderCanvas();
       requestAnimationFrame(animationLoop);
     }
 
@@ -3825,7 +3865,6 @@
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
       if (presetKey.startsWith('cadence_')) {
-        // Build a varied chord progression first, then end specifically with the chosen cadence
         const bodyCandidates = [
           [
             { root: n(0), quality: pick(['maj7', 'maj9']), beats: 4 },
@@ -4084,7 +4123,6 @@
         }
         prevRootPc = rootPc;
 
-        const rootName = pcToNote(rootPc, preferSharps);
         let quality = scaleObj.qualities[degIdx] || 'maj7';
 
         if (i === targetBarCount - 1) {
@@ -4642,7 +4680,6 @@
       tCtx.fillStyle = glowB;
       tCtx.fillRect(0, 0, width, height);
 
-      // Top 3-column header matching the reference layout: KEY | Large Chord + Sublabel | TEMPO
       const scaleLabel = SCALES[state.scale]?.label || state.scale;
       const resolvedKey = resolveSensibleKeySpelling(noteToPc(state.key), state.scale, state.spellingMode);
       const rootDisp = formatNoteName(chord.root, preferSharps);
@@ -4653,7 +4690,6 @@
       tCtx.save();
       tCtx.textBaseline = 'top';
 
-      // Left: KEY
       tCtx.textAlign = 'left';
       tCtx.fillStyle = theme.muted;
       tCtx.font = '700 20px "JetBrains Mono", monospace';
@@ -4662,7 +4698,6 @@
       tCtx.font = '800 38px "Inter", sans-serif';
       tCtx.fillText(`${resolvedKey.rootLabel} ${scaleLabel}`, 48, 84);
 
-      // Center: Large active chord & compact harmonic tag
       tCtx.textAlign = 'center';
       tCtx.fillStyle = theme.ink;
       tCtx.font = '800 108px "Inter", sans-serif';
@@ -4672,7 +4707,6 @@
       tCtx.font = '600 28px "Inter", sans-serif';
       tCtx.fillText(`${getRomanNumeral(chord)} \u2022 Bar ${activeSeg.index + 1}/${state.chords.length}`, width * 0.5, 152);
 
-      // Right: TEMPO
       tCtx.textAlign = 'right';
       tCtx.fillStyle = theme.muted;
       tCtx.font = '700 20px "JetBrains Mono", monospace';
@@ -4682,7 +4716,6 @@
       tCtx.fillText(`${state.bpm} BPM`, width - 48, 84);
       tCtx.restore();
 
-      // Zoomed-in 5-voice ribbon window (focused on ~5.5 beats so individual glides & note badges read large)
       const ribbonLeft = 0;
       const ribbonWidth = width;
       const ribbonTop = 330;
@@ -4743,7 +4776,6 @@
       const phX = beatToX(beatPos);
       const samples = 220;
 
-      // Dimmed upcoming portion of each voice line
       tCtx.save();
       tCtx.beginPath();
       tCtx.rect(phX, 0, Math.max(0, width - phX), height);
@@ -4768,7 +4800,6 @@
       }
       tCtx.restore();
 
-      // Lit/active portion up to the playhead
       tCtx.save();
       tCtx.beginPath();
       tCtx.rect(0, 0, Math.max(0, phX), height);
@@ -4793,7 +4824,6 @@
       }
       tCtx.restore();
 
-      // Playhead vertical line
       tCtx.strokeStyle = theme.isDark ? 'rgba(238, 242, 250, 0.55)' : 'rgba(31, 36, 43, 0.5)';
       tCtx.lineWidth = 2.5;
       tCtx.beginPath();
@@ -4801,7 +4831,6 @@
       tCtx.lineTo(phX, ribbonBottom + 45);
       tCtx.stroke();
 
-      // Active voice nodes & crisp note labels
       const sweepEval = evaluateVoiceSweepAtBeat(beatPos);
       const placedLabels = [];
       for (let v = 0; v < 5; v++) {
@@ -4843,7 +4872,6 @@
 
       tCtx.restore();
 
-      // Bottom area: Guitar chord diagram on left + Clean Studio Title on right (no link in bio)
       drawGuitarChordDiagramOnCanvas(
         tCtx,
         width * 0.28,
